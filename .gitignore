@@ -1,0 +1,28 @@
+# Source data and generated databases stay on your computer.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+reports/*
+!reports/.gitkeep
+
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.zip
+__pycache__/
+*.pyc
+.venv/
+.env
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local PostgreSQL connection settings.
+config.ini
+.pgpass
+*.dump
+*.backup
