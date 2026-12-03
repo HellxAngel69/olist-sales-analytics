@@ -3,8 +3,7 @@
 Retail sales and customer analytics using **Python, PostgreSQL and Power BI**.
 This repository contains Member 1's independent module for the ISM data warehouse project.
 
-**Current milestone:** Stage 1 loads the original data into PostgreSQL staging
-and validates it. Dimensions, the order fact and the dashboard are the next stages.
+**Current milestone:** the end-to-end PostgreSQL pipeline, analysis SQL, Power BI Project, report and four seminar slides are ready for review. PostgreSQL has been run and reconciled on the original data. Open and refresh the Power BI Project in Windows before saving a PBIX.
 
 ## Business questions
 
@@ -68,21 +67,52 @@ Put the unchanged file here, without extracting it:
 Use the ZIP supplied to the group or follow [the source guide](docs/DATA_SOURCE.md).
 Source data are not included in Git.
 
-### 5. Run Stage 1
+### 5. Run the whole pipeline
 
 ```bash
-python run_stage1.py
+python run_pipeline.py
 ```
 
 You can also use a data ZIP elsewhere:
 
 ```bash
-python run_stage1.py --data "C:/your-folder/Olist_Brazilian_Ecommerce_Original.zip"
+python run_pipeline.py --data "C:/your-folder/Olist_Brazilian_Ecommerce_Original.zip"
 ```
 
 Both the default ZIP path and `config.ini` are resolved relative to this
 repository, even when the terminal is opened elsewhere. An alternative
 connection file can be supplied with `--config "C:/your-folder/config.ini"`.
+
+### 6. Open the dashboard
+
+Open `powerbi/Sales.pbip` using Power BI Desktop, choose **Refresh**, then save as `sales.pbix` once the report is verified. See [Power BI setup](docs/POWER_BI.md). Use [the 2–3 minute demo script](docs/DEMO_VI.md) for the seminar.
+
+## Pipeline overview
+
+```mermaid
+flowchart TD
+    A["Original Olist ZIP"] --> B["Python ETL"]
+    B --> C["PostgreSQL staging"]
+    C --> D["Sales star schema"]
+    D --> E["SQL analytical view"]
+    E --> F["Power BI dashboard"]
+```
+
+## Verified results
+
+| Metric | Value |
+| --- | ---: |
+| Orders in the warehouse | 99,441 |
+| Delivered orders with items | 96,478 |
+| Delivered merchandise value | BRL 13,221,498.11 |
+| Average order value | BRL 137.04 |
+| Delivered buyers | 93,358 |
+| Repeat buyers | 2,801 (3.00%) |
+
+These results were independently reconciled against the original CSVs. See
+[warehouse validation](docs/WAREHOUSE_VALIDATION.md), [aggregate outputs](docs/results/),
+and [seminar materials](seminar/). To reproduce the independent audit after
+running the pipeline, run `python verify_results.py`.
 
 ## What gets created
 
@@ -90,6 +120,10 @@ connection file can be supplied with `--config "C:/your-folder/config.ini"`.
 | --- | --- |
 | `olist_dw`, schema `sales` | Four staging tables containing original source values |
 | `reports/stage1_checks.json` | Row counts, missing fields, key checks, exact money totals and relationship checks |
+| `sales.dim_date`, `sales.dim_customer`, `sales.fact_orders` | Star schema with one fact row per order |
+| `sales.v_dashboard_orders` | Order-grain view for Power BI |
+| `reports/warehouse_checks.json` and analytical CSVs | Validation totals and query results |
+| `data/processed/dashboard_orders.csv` | Local backup export for the report |
 
 | PostgreSQL table | Expected rows |
 | --- | ---: |
@@ -128,7 +162,10 @@ functions, configuration and expected results. See
 
 | Path | Purpose |
 | --- | --- |
-| `run_stage1.py` | One readable Python entry point |
+| `run_pipeline.py` | One-command ETL, warehouse, validation and export |
+| `run_stage1.py` | Original source-loading step |
+| `powerbi/` | Editable project definition; refresh in Power BI Desktop |
+| `seminar/` | Member 1 report and slides |
 | `config.example.ini` | Connection settings template without a password |
 | `sql/` | Database setup and simple inspection queries |
 | `docs/` | Source guide, Vietnamese walkthrough and verification results |
@@ -139,13 +176,11 @@ functions, configuration and expected results. See
 
 | Stage | Deliverable | Status |
 | --- | --- | --- |
-| 1 | PostgreSQL staging load and validation | Submitted for owner review |
-| 2 | DimDate, DimCustomer and FactOrders | Awaiting review of Stage 1 |
-| 3 | Four analytical SQL queries and Power BI exports | Planned |
-| 4 | Dashboard, findings, report, four slides and demo | Planned |
+| 1 | PostgreSQL staging load and validation | Approved and merged |
+| 2 | DimDate, DimCustomer and FactOrders | Implemented and tested |
+| 3 | Analytical SQL and Power BI export | Implemented and reconciled |
+| 4 | Power BI Project, findings and seminar materials | Submitted for review; Desktop refresh and PBIX save pending |
 
-Changes are developed on a stage branch and submitted through a draft pull
-request. The owner reviews each stage before it is merged into `main`.
 The group deadline is **9 December 2026**; target a completed module by
 6 December and reserve 7–8 December for integration and rehearsal.
 
