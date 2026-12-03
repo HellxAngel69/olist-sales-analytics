@@ -26,3 +26,7 @@ config.ini
 .pgpass
 *.dump
 *.backup
+
+# Power BI Desktop user settings and imported cache.
+**/.pbi/
+*.pbix

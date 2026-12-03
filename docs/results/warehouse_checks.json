@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "order_rows": 99441,
+  "customer_rows": 99441,
+  "total_item_rows": 112650,
+  "total_payment_rows": 103886,
+  "merchandise_cents": 1359164370,
+  "freight_cents": 225190954,
+  "payment_cents": 1600887212,
+  "dashboard_rows": 99441,
+  "dashboard_distinct_orders": 99441,
+  "invalid_missing_flags": 0
+}

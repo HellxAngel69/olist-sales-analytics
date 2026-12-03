@@ -1,0 +1,189 @@
+{
+  "name": "Sales",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-US",
+    "dataAccessOptions": {
+      "legacyRedirects": true,
+      "returnErrorValuesAsNull": false
+    },
+    "tables": [
+      {
+        "name": "Orders",
+        "columns": [
+          {
+            "name": "Order ID",
+            "dataType": "string",
+            "sourceColumn": "order_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Purchase date",
+            "dataType": "dateTime",
+            "sourceColumn": "purchase_date",
+            "summarizeBy": "none",
+            "formatString": "yyyy-MM-dd"
+          },
+          {
+            "name": "Purchase month",
+            "dataType": "string",
+            "sourceColumn": "purchase_month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Buyer ID",
+            "dataType": "string",
+            "sourceColumn": "customer_unique_id",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Customer state",
+            "dataType": "string",
+            "sourceColumn": "state",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Order status",
+            "dataType": "string",
+            "sourceColumn": "order_status",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Item count",
+            "dataType": "int64",
+            "sourceColumn": "item_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Payment count",
+            "dataType": "int64",
+            "sourceColumn": "payment_count",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Merchandise BRL",
+            "dataType": "decimal",
+            "sourceColumn": "merchandise_brl",
+            "summarizeBy": "none",
+            "formatString": "\"BRL \"#,0.00;(\"BRL \"#,0.00);\"BRL \"0.00"
+          },
+          {
+            "name": "Freight BRL",
+            "dataType": "decimal",
+            "sourceColumn": "freight_brl",
+            "summarizeBy": "none",
+            "formatString": "\"BRL \"#,0.00;(\"BRL \"#,0.00);\"BRL \"0.00"
+          },
+          {
+            "name": "Payment BRL",
+            "dataType": "decimal",
+            "sourceColumn": "payment_brl",
+            "summarizeBy": "none",
+            "formatString": "\"BRL \"#,0.00;(\"BRL \"#,0.00);\"BRL \"0.00"
+          },
+          {
+            "name": "Payment difference BRL",
+            "dataType": "decimal",
+            "sourceColumn": "payment_difference_brl",
+            "summarizeBy": "none",
+            "formatString": "\"BRL \"#,0.00;(\"BRL \"#,0.00);\"BRL \"0.00"
+          },
+          {
+            "name": "Missing items",
+            "dataType": "int64",
+            "sourceColumn": "missing_items",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Missing payment",
+            "dataType": "int64",
+            "sourceColumn": "missing_payment",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "Payment mismatch",
+            "dataType": "int64",
+            "sourceColumn": "payment_mismatch",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Orders",
+            "expression": "DISTINCTCOUNT(Orders[Order ID])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Delivered Orders",
+            "expression": "CALCULATE([Orders], KEEPFILTERS(Orders[Order status] = \"delivered\"), KEEPFILTERS(Orders[Missing items] = 0))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Delivered Merchandise",
+            "expression": "CALCULATE(SUM(Orders[Merchandise BRL]), KEEPFILTERS(Orders[Order status] = \"delivered\"), KEEPFILTERS(Orders[Missing items] = 0))",
+            "formatString": "\"BRL \"#,0.00"
+          },
+          {
+            "name": "AOV",
+            "expression": "DIVIDE([Delivered Merchandise], [Delivered Orders])",
+            "formatString": "\"BRL \"#,0.00"
+          },
+          {
+            "name": "Delivered Buyers",
+            "expression": "CALCULATE(DISTINCTCOUNT(Orders[Buyer ID]), KEEPFILTERS(Orders[Order status] = \"delivered\"), KEEPFILTERS(Orders[Missing items] = 0))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat Buyers",
+            "expression": "COUNTROWS(FILTER(VALUES(Orders[Buyer ID]), CALCULATE([Delivered Orders]) >= 2))",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Repeat Rate",
+            "expression": "DIVIDE([Repeat Buyers], [Delivered Buyers])",
+            "formatString": "0.00%"
+          },
+          {
+            "name": "Payment Mismatches",
+            "expression": "SUM(Orders[Payment mismatch])",
+            "formatString": "#,0"
+          },
+          {
+            "name": "Core Trend Merchandise",
+            "expression": "CALCULATE([Delivered Merchandise], KEEPFILTERS(Orders[Purchase date] >= DATE(2017,1,1)), KEEPFILTERS(Orders[Purchase date] < DATE(2018,9,1)))",
+            "formatString": "\"BRL \"#,0.00"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Orders",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Source = PostgreSQL.Database(\"localhost:5432\", \"olist_dw\"),",
+                "    Orders = Source{[Schema=\"sales\",Item=\"v_dashboard_orders\"]}[Data],",
+                "    Typed = Table.TransformColumnTypes(Orders, {{\"purchase_date\", type date}, {\"merchandise_brl\", Currency.Type}, {\"freight_brl\", Currency.Type}, {\"payment_brl\", Currency.Type}, {\"payment_difference_brl\", Currency.Type}})",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "annotations": [
+      {
+        "name": "PBI_QueryOrder",
+        "value": "[\"Orders\"]"
+      },
+      {
+        "name": "__PBI_TimeIntelligenceEnabled",
+        "value": "0"
+      }
+    ]
+  }
+}
