@@ -1,0 +1,2 @@
+total_orders,distinct_orders,multi_review_orders,missing_review_orders,delivered_orders,delivered_missing_date,valid_delivery_orders,late_orders,late_rate_pct,delivered_before_purchase,delivered_before_carrier,carrier_before_purchase
+99441,99441,547,768,96478,8,96470,6534,6.7731,0,23,166

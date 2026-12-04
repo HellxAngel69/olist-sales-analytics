@@ -1,0 +1,9 @@
+order_status,total_orders,missing_approved_at,missing_carrier_date,missing_customer_date,anomaly_carrier_before_purchase,anomaly_delivered_before_carrier,missing_review
+delivered,96478,14,2,8,165,23,646
+shipped,1107,0,0,1107,1,0,75
+canceled,625,141,550,619,0,0,20
+unavailable,609,0,609,609,0,0,14
+invoiced,314,0,314,314,0,0,5
+processing,301,0,301,301,0,0,6
+created,5,5,5,5,0,0,2
+approved,2,0,2,2,0,0,0
