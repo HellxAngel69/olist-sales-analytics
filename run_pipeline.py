@@ -1,4 +1,4 @@
-"""Run TV1's source load, warehouse build, checks and dashboard export."""
+"""Run Sales source load, warehouse build, checks and dashboard export."""
 
 import argparse
 import configparser

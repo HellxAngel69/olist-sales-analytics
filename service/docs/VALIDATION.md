@@ -1,19 +1,19 @@
-# Integration validation
+# Service warehouse validation
 
 Tested using the audited Olist ZIP, Python 3.12, pandas 2.2.3, Psycopg 3.3.9
 and PostgreSQL 17.12 in an isolated Linux database.
 
 - Service standalone load succeeded before the sales schema existed.
-- `python run_all.py` succeeded twice. Both facts retain 99,441 unique orders,
+- The earlier sales/service integration succeeded twice. Both order-grain facts retain 99,441 unique orders,
   with zero mismatches by order ID, customer ID, purchase date and status.
 - A test record in the unrelated catalog schema remained unchanged.
 - Source review count equals 99,224; full late delivery rate equals 6.7731%.
 - The independent service verifier passed all 99,441 fact records and 99,441
   customer records, including raw chronology, chosen review, flags, durations
   to four decimal places and text ZIP prefixes.
-- All 57 rows of the four original TV3 SQL exports (27, 20, 2, 8) matched
-  the regenerated query results exactly. TV1's independent CSV audit passed.
-- The original TV3 PBIX cache contains 99,441 fact rows, 99,441 customers,
+- All 57 rows of the four service SQL exports (27, 20, 2, 8) matched
+  the regenerated query results exactly. The sales independent CSV audit passed.
+- The original service PBIX cache contains 99,441 fact rows, 99,441 customers,
   774 dates, three data imports from `olist_dw.service`, two active many-to-one
   relationships and nine DAX measures. Its valid-delivery counts and rate
   agree with the warehouse; its editable report layout and model definitions
@@ -23,4 +23,4 @@ and PostgreSQL 17.12 in an isolated Linux database.
 
 The standalone service audit runs automatically before each load commits.
 For an independent record-by-record reconciliation, run
-`python member_3_service/verify_service.py` after loading the service schema.
+`python service/verify_service.py` after loading the service schema.

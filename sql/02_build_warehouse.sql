@@ -1,4 +1,4 @@
--- Member 1 only. One order per fact row; all amounts are integer BRL cents.
+-- Sales only. One order per fact row; all amounts are integer BRL cents.
 CREATE TABLE IF NOT EXISTS sales.dim_date (
     date_key date PRIMARY KEY,
     year integer NOT NULL,

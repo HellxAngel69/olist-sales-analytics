@@ -1,239 +1,88 @@
-# Olist Retail Data Warehouse & BI
+# Olist Retail Analytics
 
-Retail analytics using **Python, PostgreSQL and Power BI**. One original Olist ZIP, one PostgreSQL database, independent dimensional modules.
+An end-to-end retail data warehouse and business intelligence system built with Python, PostgreSQL and Power BI. It transforms the Brazilian Olist e-commerce dataset into three complementary analytical views of the same business: sales and customers, products and sellers, and delivery and customer satisfaction.
 
-| Member | Schema | Dashboard | Status |
-| --- | --- | --- | --- |
-| TV1 — Sales & customers | `sales` | [Sales PBIP](powerbi/Sales.pbip) | Backend verified |
-| TV3 — Delivery & reviews | `service` | [Service PBIP](member_3_service/powerbi/Service.pbip) | Backend integrated and verified |
-| TV2 — Products & sellers | `catalog` | Not integrated yet | Pending separate review |
+## Architecture
 
-See [TV3 setup, results and demo](member_3_service/README.md). Each module runs independently.
-
-**Current milestone:** TV1 and TV3 share input and connection settings, with a one-command combined pipeline. Refresh both Power BI reports in Windows before saving local PBIX files.
-
-## TV1 business questions
-
-1. How does delivered merchandise value change over time?
-2. What is the average merchandise value per delivered order?
-3. Which buyers return to make another purchase?
-4. Which payments differ from merchandise plus freight, and by how much?
-
-The module reads four CSVs directly from the original Olist ZIP. It does not
-need code, cleaned files or database tables produced by the other group members.
-
-## Quick start on Windows
-
-### 1. Prepare PostgreSQL
-
-Install PostgreSQL with pgAdmin. In pgAdmin, open **Query Tool** for the
-`postgres` database and run this statement **once**, outside a transaction:
-
-```sql
-CREATE DATABASE olist_dw;
+```mermaid
+flowchart LR
+    A[Original Olist ZIP] --> B[Python ETL and validation]
+    B --> C[(PostgreSQL: olist_dw)]
+    C --> D[Sales]
+    C --> E[Catalog]
+    C --> F[Service]
+    D --> G[Power BI dashboards]
+    E --> G
+    F --> G
 ```
 
-Skip this if `olist_dw` already exists. The same statement is provided in
-[sql/00_create_database.sql](sql/00_create_database.sql).
+| Data mart | Fact grain | Business questions |
+| --- | --- | --- |
+| Sales | One order | Merchandise value, average order value, repeat buyers, payment reconciliation |
+| Catalog | One order item | Product categories, seller performance, freight contribution |
+| Service | One order | Delivery time, late delivery, review scores and data quality |
 
-### 2. Install Python dependencies
+The three schemas share the original source and connection settings. Each loader owns its own tables. Order identities, dates, statuses, item counts and merchandise/freight amounts are reconciled across schemas by the combined runner.
 
-Use Python 3.10 or newer. In a terminal opened inside this repository:
+## Quick start (Windows)
 
-```bash
-python -m pip install -r requirements.txt
-```
-
-This installs Psycopg for PostgreSQL and pandas/NumPy for the service transformations. PostgreSQL itself must already be running.
-If Windows uses the Python launcher, replace `python` with `py` in these commands.
-
-### 3. Add local connection settings
-
-Duplicate `config.example.ini` and rename the copy to **`config.ini`**.
-The defaults match a typical local installation:
-
-```ini
-[postgresql]
-host = localhost
-port = 5432
-dbname = olist_dw
-user = postgres
-```
-
-Change the port or user only if your installation uses something different.
-Do not add a password to this file. The script asks for it when it runs;
-characters are hidden while you type. `config.ini` is ignored by Git.
-For automated runs, the driver password may be supplied using `PGPASSWORD`.
-
-### 4. Place the original ZIP
-
-Put the unchanged file here, without extracting it:
-
-`data/raw/Olist_Brazilian_Ecommerce_Original.zip`
-
-Use the ZIP supplied to the group or follow [the source guide](docs/DATA_SOURCE.md).
-Source data are not included in Git.
-
-### 5. Run the installed modules
-
-From the repository root, run both TV1 and TV3 with one password prompt:
+1. Install Python 3.10+, PostgreSQL and Power BI Desktop.
+2. Create the database `olist_dw` once in pgAdmin using `CREATE DATABASE olist_dw;`. Skip if it exists.
+3. Install dependencies: `python -m pip install -r requirements.txt`.
+4. Copy `config.example.ini` to `config.ini` and set host, port, database and username. Passwords are entered interactively or provided through the PGPASSWORD environment variable.
+5. Place the unchanged source archive at `data/raw/Olist_Brazilian_Ecommerce_Original.zip`. See [source and fingerprint](docs/DATA_SOURCE.md).
+6. Run the full pipeline from the repository root:
 
 ```bash
 python run_all.py
 ```
 
-To run Member 1 alone, use `python run_pipeline.py`. To run Member 3 alone, use
-`python member_3_service/etl/etl_service.py`. The combined command checks that both
-order-grain fact tables reconcile by order ID, customer, purchase date and status.
-The modular loaders do not depend on one another.
+Use `--data` and `--config` to specify alternative paths. Each module can also run independently: `python run_pipeline.py`, `python catalog/etl_catalog.py`, or `python service/etl/etl_service.py`. Loads are transactional within each data mart, not one distributed transaction. If any stage fails, investigate the error before refreshing the reports.
 
-You can also use a data ZIP elsewhere:
+## Dashboards
 
-```bash
-python run_all.py --data "C:/your-folder/Olist_Brazilian_Ecommerce_Original.zip"
-```
+| Dashboard | Open in Power BI Desktop |
+| --- | --- |
+| Sales and customers | [Sales.pbip](powerbi/Sales.pbip) |
+| Products and sellers | `catalog/catalog.pbix` (copy the separately supplied PBIX locally) |
+| Delivery and reviews | [Service.pbip](service/powerbi/Service.pbip) |
 
-Both the default ZIP path and `config.ini` are resolved relative to this
-repository, even when the terminal is opened elsewhere. An alternative
-connection file can be supplied with `--config "C:/your-folder/config.ini"`.
+Choose Refresh, provide the PostgreSQL database credentials, and adjust the server/database in Power Query if necessary. Keep the PBIP project folders together. See [dashboard and validation guide](docs/DASHBOARDS.md). Imported PBIX files, database settings and raw data stay local.
 
-### 6. Open the dashboards
-
-Open `powerbi/Sales.pbip` using Power BI Desktop, choose **Refresh**, then save as `sales.pbix` once the report is verified. See [Power BI setup](docs/POWER_BI.md). Use [the 2–3 minute demo script](docs/DEMO_VI.md) for TV1. For TV3, open
-`member_3_service/powerbi/Service.pbip`, Refresh and save a local `service.pbix`.
-Follow the [service README](member_3_service/README.md) for its KPI checks and original PBIX fallback.
-
-## Combined architecture
-
-```mermaid
-flowchart TD
-    A["Original Olist ZIP"] --> B["TV1 Python + SQL"]
-    A --> C["TV3 Python ETL"]
-    B --> D["sales schema"]
-    C --> E["service schema"]
-    D --> F["Sales dashboard"]
-    E --> G["Service dashboard"]
-```
-
-## TV1 pipeline overview
-
-```mermaid
-flowchart TD
-    A["Original Olist ZIP"] --> B["Python ETL"]
-    B --> C["PostgreSQL staging"]
-    C --> D["Sales star schema"]
-    D --> E["SQL analytical view"]
-    E --> F["Power BI dashboard"]
-```
-
-## TV1 verified results
+## Baseline results
 
 | Metric | Value |
 | --- | ---: |
-| Orders in the warehouse | 99,441 |
-| Delivered orders with items | 96,478 |
-| Delivered merchandise value | BRL 13,221,498.11 |
-| Average order value | BRL 137.04 |
-| Delivered buyers | 93,358 |
-| Repeat buyers | 2,801 (3.00%) |
+| Source orders | 99,441 |
+| Order items | 112,650 |
+| Delivered orders with items (all dates) | 96,478 |
+| Delivered merchandise value (all dates) | BRL 13,221,498.11 |
+| Average delivered order value (all dates) | BRL 137.04 |
+| Repeat buyer rate (all dates) | 3.00% |
+| Delivered catalog orders with items (core period) | 96,211 |
+| Delivered catalog merchandise (core period) | BRL 13,181,027.13 |
+| Delivered freight (core period) | BRL 2,192,092.88 |
+| Freight share (core period) | 14.26% |
+| Valid delivered service orders (core period) | 96,203 |
+| Late delivery rate (core period) | 6.79% |
+| Mean purchase-to-delivery time (core period) | 12.54 days |
 
-These results were independently reconciled against the original CSVs. See
-[warehouse validation](docs/WAREHOUSE_VALIDATION.md), [aggregate outputs](docs/results/),
-and [seminar materials](seminar/). To reproduce the independent audit after
-running the pipeline, run `python verify_results.py`.
+Core period: January 2017 through August 2018, inclusive (20 months). The warehouse retains all source dates. Headline sales metrics use all dates unless filtered. Catalog and service metrics use their stated eligibility rules; they should not be equated without aligning filters and populations. Merchandise value is not profit or platform revenue. Distinct orders and buyers are not additive across segments.
 
-## TV1 outputs
+## Repository
 
-| Output | Contents |
-| --- | --- |
-| `olist_dw`, schema `sales` | Four staging tables containing original source values |
-| `reports/stage1_checks.json` | Row counts, missing fields, key checks, exact money totals and relationship checks |
-| `sales.dim_date`, `sales.dim_customer`, `sales.fact_orders` | Star schema with one fact row per order |
-| `sales.v_dashboard_orders` | Order-grain view for Power BI |
-| `reports/warehouse_checks.json` and analytical CSVs | Validation totals and query results |
-| `data/processed/dashboard_orders.csv` | Local backup export for the report |
+- `run_all.py` — full ETL and cross-schema reconciliation
+- `run_pipeline.py`, `run_stage1.py`, `sql/` — sales ingestion, model and analysis
+- `catalog/` — product/seller ETL and SQL
+- `service/` — delivery/review ETL, SQL and Power BI project
+- `powerbi/` — sales Power BI project
+- `docs/` — data source, model definitions, dashboard instructions and verified aggregate baselines
+- `data/`, `reports/` — local inputs and generated outputs (excluded from Git)
 
-| PostgreSQL table | Expected rows |
-| --- | ---: |
-| `sales.stg_orders` | 99,441 |
-| `sales.stg_customers` | 99,441 |
-| `sales.stg_order_items` | 112,650 |
-| `sales.stg_order_payments` | 103,886 |
+## Verification and release checks
 
-In pgAdmin, refresh **olist_dw → Schemas → sales → Tables** after the run.
-Open Query Tool for `olist_dw` and run
-[sql/01_inspect_staging.sql](sql/01_inspect_staging.sql) to inspect the load.
+The sales and service baselines were previously tested in PostgreSQL; the catalog source counts and monetary totals have been independently recalculated from CSVs. Run the combined pipeline twice and confirm the cross-schema audit passes. Run `python verify_results.py` and `python service/verify_service.py` for independent sales and service checks. Refresh all three reports in Power BI Desktop and compare the same filter selections. The current combined catalog integration and Desktop refresh have not yet been verified in the target environment.
 
-The script replaces the contents of its four staging tables in one transaction;
-it does not append duplicate rows. It does not delete the database, other
-schemas or unrelated tables. Do not run two loaders against the same staging
-tables at once. A failed load rolls back, preserving the last successful load.
-The JSON report is only written after a successful commit; an old report is not
-proof that a later failed run passed.
+## Source
 
-## How Stage 1 works
-
-The script checks the original ZIP fingerprint, copies four CSVs with PostgreSQL
-`COPY`, and checks row counts, keys, nonblank date formats and three relationships.
-Python Decimal and PostgreSQL numeric arithmetic reconcile monetary totals
-without floating point rounding.
-
-All staging columns are deliberately **TEXT**. Leading zeros in postal codes,
-source IDs and blank strings are preserved. Cleaning, analytical data types,
-missing-value flags and monetary cents belong to Stage 2.
-
-See [the Vietnamese walkthrough](docs/STAGE_1_VI.md) for an explanation of the
-functions, configuration and expected results. See
-[validation evidence](docs/VALIDATION.md) for the checks actually run.
-
-## Repository layout
-
-| Path | Purpose |
-| --- | --- |
-| `run_all.py` | Run installed modules and reconcile order identity |
-| `member_3_service/` | TV3 ETL, SQL, Power BI project and documentation |
-| `run_pipeline.py` | TV1 ETL, warehouse, validation and export |
-| `run_stage1.py` | Original source-loading step |
-| `powerbi/` | Editable project definition; refresh in Power BI Desktop |
-| `seminar/` | Member 1 report and slides |
-| `config.example.ini` | Connection settings template without a password |
-| `sql/` | Database setup and simple inspection queries |
-| `docs/` | Source guide, Vietnamese walkthrough and verification results |
-| `data/raw/` | Original ZIP, excluded from Git |
-| `reports/` | Generated validation report, excluded from Git |
-
-## Milestones and review
-
-| Stage | Deliverable | Status |
-| --- | --- | --- |
-| 1 | PostgreSQL staging load and validation | Approved and merged |
-| 2 | DimDate, DimCustomer and FactOrders | Implemented and tested |
-| 3 | Analytical SQL and Power BI export | Implemented and reconciled |
-| 4 | TV1 visualization and seminar materials | Merged; Windows dashboard refresh remains a user-side check |
-| Integration | TV3 service module | Backend tested with TV1; TV3 report/slides pending, PBIP refresh pending |
-
-The group deadline is **9 December 2026**; target a completed module by
-6 December and reserve 7–8 December for integration and rehearsal.
-
-## Business definitions
-
-- Merchandise value is item `price`, not the platform's revenue or profit.
-- Sales KPIs use orders with `order_status = 'delivered'`.
-- AOV is delivered merchandise value divided by the distinct delivered orders
-  with items. Freight and payment value remain separate measures.
-- `customer_unique_id` identifies a buyer; `customer_id` links an order to its
-  source customer record and location.
-- Keep orders without items or payments, with missing-value flags. Unknown
-  money is not automatically a zero-value transaction.
-- Aggregate items and payments separately by order before joining them.
-
-## Source and attribution
-
-[Original Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
-Credit Olist and the source dataset contributors. Data license: **CC BY-NC-SA 4.0**.
-This repository does not include or relicense the source data. Observe the
-original license when sharing data or derived datasets. The owner has not yet
-selected a license for the project code.
-
-Implementation references: [Psycopg installation](https://www.psycopg.org/psycopg3/docs/basic/install.html)
-and [PostgreSQL COPY with Psycopg](https://www.psycopg.org/psycopg3/docs/basic/copy.html).
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), licensed CC BY-NC-SA 4.0. Original data is not distributed by this repository. The dataset does not contain costs, inventory quantities or platform commissions.
