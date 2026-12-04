@@ -2,13 +2,12 @@
 
 Repository: `HellxAngel69/olist-sales-analytics`.
 
-Stage 1 was reviewed and merged through pull request #1. The remaining TV1
-milestones (warehouse, analytical queries, Power BI project and seminar
-materials) are submitted together on `tv1-complete-sales` for owner review.
+TV1 stages were reviewed and merged through pull requests #1 and #2.
+TV3 integration is submitted separately on `integrate-tv3-service`. The owner
+reviews the result and refreshes the Power BI project before merging into
+`main`. TV2 is not included in this integration.
 
-The project owner reviews the code, results and local Power BI refresh before
-merging into `main`. Other members should use separate schemas and branches.
-
-Commit source code, SQL, documentation and small aggregate results. Do not
-commit raw data, detailed exports, generated reports, `config.ini`, imported
-Power BI caches or passwords. The repository's .gitignore covers these files.
+Each module owns its schema. Commit source code, SQL, documentation, editable
+Power BI project definitions and small aggregate results. Do not commit raw
+data, detailed exports, generated reports, `config.ini`, `.env`, passwords,
+virtual environments, imported Power BI caches or PBIX files.

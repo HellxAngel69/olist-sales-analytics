@@ -18,3 +18,12 @@
 - Added a single-command pipeline, five queries, reconciliation checks and local report exports.
 - Added a version-controlled Power BI Project and a Windows refresh/Save As guide.
 - Added actual query results and seminar slides/report; Desktop rendering and PBIX save remain to be verified on Windows.
+
+## Member 3 integration
+
+- Integrated the service star schema, original delivery/review rules and four analysis queries.
+- Reuse the original ZIP and local connection settings; removed bundled environment and credentials.
+- Use transactional COPY and run the service audit before commit; preserve other schemas.
+- Added a combined launcher, cross-module order reconciliation, aggregate results and README.
+- Converted Member 3's actual PBIX report/model definitions into a data-free editable Power BI Project.
+  Original PBIX remains a local fallback; Windows refresh and PBIX save still need a check.
