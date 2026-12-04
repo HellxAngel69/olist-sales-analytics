@@ -1,4 +1,4 @@
-"""Run the installed independent ISM modules using one ZIP and one PostgreSQL password."""
+"""Load the Olist warehouse and validate consistency across its three schemas."""
 
 import argparse
 import configparser
@@ -27,12 +27,12 @@ def main():
     if password is None:
         password = getpass.getpass("PostgreSQL password: ")
     env = dict(os.environ, PGPASSWORD=password)
-    for script in ("run_pipeline.py", "member_3_service/etl/etl_service.py"):
+    for script in ("run_pipeline.py", "catalog/etl_catalog.py", "service/etl/etl_service.py"):
         print(f"\n=== {script} ===", flush=True)
         subprocess.run([sys.executable, str(ROOT / script), "--data", str(args.data.resolve()),
                         "--config", str(args.config.resolve())], env=env, check=True)
 
-    # Integration audit only; neither module depends on the other's tables.
+    # Integration audit only; each loader is independent.
     with psycopg.connect(**settings, password=password, connect_timeout=5) as connection:
         mismatch, orders = connection.execute("""
             SELECT COUNT(*) FILTER (WHERE s.order_id IS NULL OR t.order_id IS NULL
@@ -46,8 +46,32 @@ def main():
         """).fetchone()
         if mismatch or orders != 99441:
             raise ValueError(f"Cross-module order audit failed: {mismatch} mismatches, {orders} orders.")
-    print(f"\nAll installed modules passed. TV1 and TV3 reconcile across {orders:,} orders.")
-    print("TV1: powerbi/Sales.pbip | TV3: member_3_service/powerbi/Service.pbip")
+        catalog_mismatch, catalog_rows = connection.execute("""
+            SELECT COUNT(*) FILTER (WHERE s.order_id IS NULL OR f.order_status IS DISTINCT FROM s.order_status
+                OR d.full_date IS DISTINCT FROM s.date_key), COUNT(*)
+            FROM catalog.fact_order_items f
+            LEFT JOIN sales.fact_orders s ON f.order_id = s.order_id
+            LEFT JOIN catalog.dim_date d ON f.date_key = d.date_key
+        """).fetchone()
+        if catalog_mismatch or catalog_rows != 112650:
+            raise ValueError(f"Catalog order audit failed: {catalog_mismatch} mismatches, {catalog_rows} item rows.")
+        amount_mismatches = connection.execute("""
+            WITH items AS (
+                SELECT order_id, COUNT(*) AS item_count,
+                       SUM(price * 100) AS merchandise_cents,
+                       SUM(freight_value * 100) AS freight_cents
+                FROM catalog.fact_order_items GROUP BY order_id
+            )
+            SELECT COUNT(*) FROM sales.fact_orders s
+            LEFT JOIN items i USING (order_id)
+            WHERE s.item_count IS DISTINCT FROM COALESCE(i.item_count, 0)
+               OR s.merchandise_cents IS DISTINCT FROM i.merchandise_cents
+               OR s.freight_cents IS DISTINCT FROM i.freight_cents
+        """).fetchone()[0]
+        if amount_mismatches:
+            raise ValueError(f"Sales/catalog monetary audit failed: {amount_mismatches} orders.")
+    print(f"\nWarehouse audit passed: {orders:,} orders and {catalog_rows:,} item rows reconcile.")
+    print("Dashboards: powerbi/Sales.pbip | catalog/catalog.pbix (local) | service/powerbi/Service.pbip")
 
 
 if __name__ == "__main__":

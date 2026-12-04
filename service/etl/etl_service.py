@@ -23,7 +23,7 @@ EXPECTED_SHA256 = "967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca
 
 
 def extract(data_zip: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Read the same audited ZIP as TV1, preserving source IDs and ZIP prefixes."""
+    """Read the same audited ZIP as Sales, preserving source IDs and ZIP prefixes."""
     print(f"[1/3] Reading source ZIP: {data_zip}")
     with data_zip.open("rb") as source:
         fingerprint = hashlib.sha256(source.read()).hexdigest()
@@ -280,7 +280,7 @@ def export_results(connection, output):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Load and validate TV3's independent service module.")
+    parser = argparse.ArgumentParser(description="Load and validate Service independent service module.")
     parser.add_argument("--data", type=Path, default=ROOT / "data/raw/Olist_Brazilian_Ecommerce_Original.zip")
     parser.add_argument("--config", type=Path, default=ROOT / "config.ini")
     args = parser.parse_args()
@@ -298,7 +298,7 @@ def main():
         load(connection, dim_date, dim_customer, fact)
     with psycopg.connect(**settings, password=password, connect_timeout=5) as connection:
         export_results(connection, ROOT / "reports/service")
-    print("Service pipeline passed. Open member_3_service/powerbi/Service.pbip and Refresh.")
+    print("Service pipeline passed. Open service/powerbi/Service.pbip and Refresh.")
 
 
 if __name__ == "__main__":

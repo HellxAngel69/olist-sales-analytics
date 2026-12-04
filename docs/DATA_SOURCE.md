@@ -4,7 +4,7 @@ Use the unchanged **Brazilian E-Commerce Public Dataset by Olist**:
 
 https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
 
-The complete dataset contains nine CSV files. Member 1 uses only these four:
+The source contains nine CSV files. The warehouse uses orders, customers, order items, payments, products, sellers, category translations and reviews; geolocation is not required. The four sales inputs are:
 
 | CSV | Key | Reason |
 | --- | --- | --- |
@@ -22,14 +22,14 @@ Raw data are deliberately excluded from this repository.
 - Size: 44,717,580 bytes.
 - SHA-256: `967e41e04fc306fe604e2a693f488995a8b41e5047418f8a5c8e4abd6deca784`.
 
-The script requires this exact ZIP so all members use the audited source.
+The script requires this exact ZIP so all data marts use the audited source.
 Renaming the ZIP does not change the hash. Extracting and recompressing it does.
 If Kaggle provides a different archive version, stop and review its contents
 before changing the expected fingerprint. Do not remove the check just to bypass it.
 
 ## Findings already known from the project audit
 
-| Finding | Handling planned for Member 1 |
+| Finding | Warehouse handling |
 | --- | --- |
 | 775 orders have no item rows | Keep the order, leave unknown money missing and add a flag |
 | 1 order has no payment rows | Keep it and flag the missing payment |
@@ -39,9 +39,7 @@ before changing the expected fingerprint. Do not remove the check just to bypass
 | Item and payment tables can both contain multiple rows per order | Aggregate each table by order before joining them |
 | Early and late months are sparse | Use January 2017–August 2018 for the main trend view |
 
-These are findings from the separate full audit. Stage 1 reproduces source-loading
-and structural checks, not every business audit calculation. Stage 2 will handle
-the corresponding analytical rules.
+The pipeline implements these data-quality rules and preserves all original order dates.
 
 The dataset is historical (2016–2018) and does not include cost of goods, inventory
 levels or platform commission. Do not claim to calculate profit, inventory
