@@ -72,7 +72,7 @@ Core period: January 2017 through August 2018, inclusive (20 months). The wareho
 ## Repository
 
 - `run_all.py` — full ETL and cross-schema reconciliation
-- `run_pipeline.py`, `run_stage1.py`, `sql/` — sales ingestion, model and analysis
+- `run_pipeline.py`, `load_sales_source.py`, `sql/` — sales ingestion, model and analysis
 - `catalog/` — product/seller ETL and SQL
 - `service/` — delivery/review ETL, SQL and Power BI project
 - `powerbi/` — sales Power BI project
