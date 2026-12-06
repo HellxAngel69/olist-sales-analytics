@@ -1,4 +1,4 @@
-"""Stage 1: copy the four original Olist CSVs into PostgreSQL and check the load."""
+"""Load and validate the four original Sales CSVs in PostgreSQL."""
 
 import argparse
 import csv
@@ -106,7 +106,7 @@ def load_table(connection, archive, table, filename, keys, money_columns):
 
 
 def check_relationships(connection):
-    """Check only the relationships needed by Member 1."""
+    """Check foreign-key relationships in the Sales staging tables."""
     links = [
         ("stg_orders", "customer_id", "stg_customers", "customer_id"),
         ("stg_order_items", "order_id", "stg_orders", "order_id"),
@@ -174,11 +174,11 @@ def main():
 
     summary["status"] = "passed"
     report.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"\nStage 1 passed.\nPostgreSQL schema: {SCHEMA}\nChecks: {report}")
+    print(f"\nSales source load passed.\nPostgreSQL schema: {SCHEMA}\nChecks: {report}")
 
 
 if __name__ == "__main__":
     try:
         main()
     except (FileNotFoundError, ValueError, KeyError, configparser.Error, psycopg.Error, zipfile.BadZipFile) as error:
-        raise SystemExit(f"Stage 1 stopped: {error}")
+        raise SystemExit(f"Sales source load stopped: {error}")

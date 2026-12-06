@@ -97,7 +97,7 @@ def main():
     environment = dict(os.environ, PGPASSWORD=password)
 
     print("[1/4] Load and validate the four source CSVs", flush=True)
-    subprocess.run([sys.executable, str(ROOT / "run_stage1.py"),
+    subprocess.run([sys.executable, str(ROOT / "load_sales_source.py"),
                     "--data", str(args.data.resolve()), "--config", str(args.config.resolve())],
                    env=environment, check=True)
 
