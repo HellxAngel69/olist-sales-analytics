@@ -1,0 +1,7 @@
+relationship service_date
+	fromColumn: fact_order_service.purchase_date_key
+	toColumn: dim_date.date_key
+
+relationship service_customer
+	fromColumn: fact_order_service.customer_id
+	toColumn: dim_customer.customer_id

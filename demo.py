@@ -128,6 +128,24 @@ def read_pbix(source, length):
     return payload
 
 
+def project_complete(path):
+    report = path.with_suffix(".Report")
+    model = path.with_suffix(".SemanticModel")
+    definition = model / "definition"
+    legacy = (model / "model.bim").is_file()
+    tmdl = (
+        (definition / "database.tmdl").is_file()
+        and (definition / "model.tmdl").is_file()
+        and any((definition / "tables").glob("*.tmdl"))
+    )
+    return (
+        path.is_file()
+        and (report / "definition.pbir").is_file()
+        and (model / "definition.pbism").is_file()
+        and legacy != tmdl
+    )
+
+
 def install_catalog(path, payload):
     if payload is not None:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -177,9 +195,7 @@ def main():
     settings = read_settings(config)
     for report in (REPORTS[0], REPORTS[2]):
         path = ROOT / report
-        if not path.is_file() or not (path.with_suffix(".Report") / "definition.pbir").is_file() or not (
-            path.with_suffix(".SemanticModel") / "model.bim"
-        ).is_file():
+        if not project_complete(path):
             raise ValueError(f"{report} is incomplete. Extract the whole latest GitHub ZIP.")
     target, payload = catalog_inputs(ROOT, downloads, args.catalog_zip)
     print(f"Files OK. Database: {settings['dbname']} at {settings['host']}:{settings.get('port', '5432')}.", flush=True)

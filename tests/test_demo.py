@@ -5,7 +5,10 @@ import zipfile
 from pathlib import Path
 from unittest.mock import Mock
 
-from demo import CHECKS, REPORTS, catalog_inputs, check_baselines, check_source, install_catalog, locate
+from demo import (
+    CHECKS, REPORTS, catalog_inputs, check_baselines, check_source,
+    install_catalog, locate, project_complete,
+)
 
 
 def stub_pbix():
@@ -24,6 +27,30 @@ class DemoTest(unittest.TestCase):
         self.downloads = Path(self.tmp.name) / "Downloads"
         self.root.mkdir()
         self.downloads.mkdir()
+
+    def test_power_bi_project_accepts_one_complete_model_format(self):
+        report = self.root / "Sample.pbip"
+        report.touch()
+        report_dir = report.with_suffix(".Report")
+        report_dir.mkdir()
+        (report_dir / "definition.pbir").touch()
+        model = report.with_suffix(".SemanticModel")
+        model.mkdir()
+        (model / "definition.pbism").touch()
+        self.assertFalse(project_complete(report))
+        legacy = model / "model.bim"
+        legacy.touch()
+        self.assertTrue(project_complete(report))
+        legacy.unlink()
+        definition = model / "definition"
+        (definition / "tables").mkdir(parents=True)
+        (definition / "database.tmdl").touch()
+        (definition / "model.tmdl").touch()
+        self.assertFalse(project_complete(report))
+        (definition / "tables" / "orders.tmdl").touch()
+        self.assertTrue(project_complete(report))
+        legacy.touch()
+        self.assertFalse(project_complete(report))
 
     def test_wrong_source_is_rejected(self):
         fake = self.downloads / "fake.zip"

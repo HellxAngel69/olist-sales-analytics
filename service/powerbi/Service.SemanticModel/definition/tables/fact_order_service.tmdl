@@ -1,0 +1,184 @@
+table fact_order_service
+	lineageTag: 02529b4b-c843-4356-a128-2e3b31ca1a8b
+
+	column order_id
+		dataType: string
+		lineageTag: fba589d6-bcf9-4bb6-b17e-9437bc3d6cc7
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column purchase_date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 8a394b1c-1515-437d-92c1-1497ad09d299
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+	column customer_id
+		dataType: string
+		lineageTag: 342d160b-a50d-422f-97f5-ae7730298094
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column order_status
+		dataType: string
+		lineageTag: b7f8351d-4360-4e4a-9a86-d3fb53a59265
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 84e7b86a-6cd9-4f1a-833b-4760440120f5
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d353adb8-62e0-4bbb-b437-bfd186df67b7
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 51b7d23d-791e-475d-9c32-7b61f6c83e9b
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 50bf88f8-641d-4b2a-9869-27d1092a1ae0
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 19c1a299-848b-4df7-9425-bb04d389db12
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+	column review_id
+		dataType: string
+		lineageTag: 085026eb-4a0e-44c2-88ec-4937156baec5
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b6e0a4a-f845-4b21-84be-8a9e23ed9ab7
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column review_creation_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: d159542c-c54a-4f8f-ae25-9c55ecd111bb
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+	column review_answer_timestamp
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ff211a12-b54e-4652-ac9e-e025376ced36
+		summarizeBy: none
+		sourceColumn: review_answer_timestamp
+
+	column source_review_count
+		dataType: int64
+		formatString: 0
+		lineageTag: b0d13e01-dd9e-42d3-abe8-cf871d2c795a
+		summarizeBy: none
+		sourceColumn: source_review_count
+
+	column has_review
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b3622f12-e220-4a8c-aa57-fe30779859ba
+		summarizeBy: none
+		sourceColumn: has_review
+
+	column is_missing_delivered_date
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 66582128-21be-4630-a5a8-20f12ee0e94b
+		summarizeBy: none
+		sourceColumn: is_missing_delivered_date
+
+	column is_delivered_before_purchase
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 80f9b9a5-c326-48ad-aa34-8aff4e55f380
+		summarizeBy: none
+		sourceColumn: is_delivered_before_purchase
+
+	column is_delivered_before_carrier
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 025047d5-24a2-41bf-8c0b-08b5164040bf
+		summarizeBy: none
+		sourceColumn: is_delivered_before_carrier
+
+	column is_carrier_before_purchase
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 01a39a0f-ce7c-4164-96a8-ba9f45be9f89
+		summarizeBy: none
+		sourceColumn: is_carrier_before_purchase
+
+	column is_valid_delivery_kpi
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 2829cf41-bf84-4e19-a60d-b9f64b980265
+		summarizeBy: none
+		sourceColumn: is_valid_delivery_kpi
+
+	column is_late_delivery
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 98c8b536-153f-4205-a901-f8bc5544aa73
+		summarizeBy: none
+		sourceColumn: is_late_delivery
+
+	column purchase_to_delivery_days
+		dataType: double
+		lineageTag: 33947a4c-0283-4a93-bb60-4cc1b438a09b
+		summarizeBy: none
+		sourceColumn: purchase_to_delivery_days
+
+	column is_valid_carrier_kpi
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 42225e53-9d85-4282-8f67-b507e3e610ad
+		summarizeBy: none
+		sourceColumn: is_valid_carrier_kpi
+
+	column carrier_to_delivery_days
+		dataType: double
+		lineageTag: c46903c9-d3ec-494a-8218-a9a0a5be7871
+		summarizeBy: none
+		sourceColumn: carrier_to_delivery_days
+
+	column 'Delivery Timeliness' =
+			SWITCH(
+			    TRUE(),
+			    fact_order_service[is_valid_delivery_kpi] = FALSE(), "Not Applicable",
+			    fact_order_service[is_late_delivery] = TRUE(), "Late Delivery",
+			    "On-Time Delivery"
+			)
+		dataType: string
+		lineageTag: 31aaf074-610d-4247-91f7-7ec5b169a328
+		summarizeBy: none
+
+	partition fact_order_service = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "olist_dw"),
+				    service_fact_order_service = Source{[Schema="service",Item="fact_order_service"]}[Data]
+				in
+				    service_fact_order_service

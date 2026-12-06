@@ -24,3 +24,7 @@ and PostgreSQL 17.12 in an isolated Linux database.
 The standalone service audit runs automatically before each load commits.
 For an independent record-by-record reconciliation, run
 `python service/verify_service.py` after loading the service schema.
+
+## Windows rehearsal
+
+The updated Service report and its TMDL semantic model were saved from Power BI Desktop during the group rehearsal. Khoa reported completing the Service and Catalog walkthroughs. Git tracks the report definitions only, not the imported data cache or a local PBIX copy. Use the README to verify Refresh and the saved fallback on any other Windows computer.

@@ -1,0 +1,87 @@
+table _Measures
+	lineageTag: 98a2ef6d-6fce-4339-a511-7a72e80a916f
+
+	measure 'Total Orders' = DISTINCTCOUNT(fact_order_service[order_id])
+		formatString: #,0
+		lineageTag: 18c923a4-6c21-44c5-9afb-492025b526c8
+
+	measure 'Valid Delivered Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_order_service[order_id]),
+			    fact_order_service[is_valid_delivery_kpi] = TRUE()
+			)
+		formatString: #,0
+		lineageTag: 5be62bb3-68bb-47b0-af9f-fe58043b5802
+
+	measure 'Late Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_order_service[order_id]),
+			    fact_order_service[is_valid_delivery_kpi] = TRUE(),
+			    fact_order_service[is_late_delivery] = TRUE()
+			)
+		formatString: #,0
+		lineageTag: c1b667ff-62e4-4fdf-80cf-94ddb76e7988
+
+	measure 'Late Delivery Rate' = DIVIDE([Late Orders], [Valid Delivered Orders])
+		formatString: 0.00%
+		lineageTag: 5a313a01-0636-4d6a-b01d-f0fcd1f7ca66
+
+	measure 'Avg Purchase to Delivery (Days)' =
+			CALCULATE(
+			    AVERAGE(fact_order_service[purchase_to_delivery_days]),
+			    fact_order_service[is_valid_delivery_kpi] = TRUE()
+			)
+		formatString: 0.00
+		lineageTag: 1480f0cb-9cf7-4eb1-9bba-3254e71d016c
+
+	measure 'Avg Carrier to Delivery (Days)' =
+			CALCULATE(
+			    AVERAGE(fact_order_service[carrier_to_delivery_days]),
+			    fact_order_service[is_valid_carrier_kpi] = TRUE()
+			)
+		formatString: 0.00
+		lineageTag: 77b0184a-730c-44fa-8887-7b38c4432f6d
+
+	measure 'Reviewed Orders' =
+			CALCULATE(
+			    DISTINCTCOUNT(fact_order_service[order_id]),
+			    fact_order_service[has_review] = TRUE()
+			)
+		formatString: #,0
+		lineageTag: d76df3ec-89d1-4775-9a27-fdd935744636
+
+	measure 'Avg Review Score' =
+			CALCULATE(
+			    AVERAGE(fact_order_service[review_score]),
+			    fact_order_service[has_review] = TRUE()
+			)
+		formatString: 0.00
+		lineageTag: bc830c2f-367b-45dc-9585-f31664d32798
+
+	measure '1-Star Review Rate' =
+			DIVIDE(
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_order_service[order_id]),
+			        fact_order_service[has_review] = TRUE(),
+			        fact_order_service[review_score] = 1
+			    ),
+			    [Reviewed Orders]
+			)
+		formatString: 0.00%
+		lineageTag: 67eb45e8-c93e-4107-a876-edb9cf524239
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: b3fd662e-65bc-4db3-9d6d-63799bbc0cc5
+		summarizeBy: none
+		sourceColumn: Column1
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"

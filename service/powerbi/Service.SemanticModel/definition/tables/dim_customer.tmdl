@@ -1,0 +1,41 @@
+table dim_customer
+	lineageTag: bfc8d9bb-7914-4d9d-b4c4-d001a0cbd3f2
+
+	column customer_id
+		dataType: string
+		lineageTag: d3f6460a-3d0e-4920-9d65-11049f8a8fcf
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 4ec92eda-333b-4f58-a870-aa8bc3cf6644
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	column customer_zip_code_prefix
+		dataType: string
+		lineageTag: f04d1bf0-28dd-4ec5-a031-7632b9878d2f
+		summarizeBy: none
+		sourceColumn: customer_zip_code_prefix
+
+	column customer_city
+		dataType: string
+		lineageTag: 68126075-7e5f-4d5d-8f10-ad40a4a0413a
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		lineageTag: 7480d49f-4e46-4a26-998a-b55a6eef4c6f
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5432", "olist_dw"),
+				    service_dim_customer = Source{[Schema="service",Item="dim_customer"]}[Data]
+				in
+				    service_dim_customer

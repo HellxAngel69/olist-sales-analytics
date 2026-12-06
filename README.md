@@ -1,87 +1,89 @@
 # Olist Retail Analytics
 
-An end-to-end retail data warehouse and business intelligence system built with Python, PostgreSQL and Power BI. It transforms the Brazilian Olist e-commerce dataset into three complementary analytical views of the same business: sales and customers, products and sellers, and delivery and customer satisfaction.
-
-## Architecture
+An application built on a data warehouse for Topic 8. Python loads and validates the Brazilian Olist CSV files, PostgreSQL stores the analytical data, and three interactive Power BI reports let users explore sales, products and sellers, and delivery and reviews. The application runs locally in Power BI Desktop; no Power BI Service publishing is required.
 
 ```mermaid
 flowchart LR
-    A[Original Olist ZIP] --> B[Python ETL and validation]
-    B --> C[(PostgreSQL: olist_dw)]
-    C --> D[Sales]
-    C --> E[Catalog]
-    C --> F[Service]
-    D --> G[Power BI dashboards]
-    E --> G
-    F --> G
+  A[Original Olist ZIP] --> B[Python ETL and validation]
+  B --> C[(PostgreSQL: olist_dw)]
+  C --> D[Sales report]
+  C --> E[Catalog report]
+  C --> F[Service report]
 ```
 
-| Data mart | Fact grain | Business questions |
+| Warehouse area | One row represents | What the report answers |
 | --- | --- | --- |
-| Sales | One order | Merchandise value, average order value, repeat buyers, payment reconciliation |
-| Catalog | One order item | Product categories, seller performance, freight contribution |
-| Service | One order | Delivery time, late delivery, review scores and data quality |
+| `sales` | One order | What sold, what buyers spent, and who returned |
+| `catalog` | One item within an order | Which categories and sellers contributed, and how much went to freight |
+| `service` | One order | How orders were delivered and how customers rated them |
 
-The three schemas share the original source and connection settings. Each loader owns its own tables. Order identities, dates, statuses, item counts and merchandise/freight amounts are reconciled across schemas by the combined runner.
+## Run it on Windows
 
-## Quick start (Windows)
+### 1. Download the project and gather the two ZIPs
 
-Follow the [demo checklist](docs/DEMO.md) for one-time setup, the rehearsal and the six-minute walkthrough. On the demo machine, keep the unchanged Olist ZIP and the team's Catalog ZIP in Downloads. With PostgreSQL running and the database `olist_dw` already created, run from the repository root:
+Open the repository's **main** branch, choose **Code → Download ZIP**, and use **Extract All**. Open the extracted folder that contains `demo.py`, `requirements.txt`, `powerbi`, `catalog`, and `service`. Keep the whole folder together; a standalone `.pbip` file is not a complete report. A short path like `D:\OlistDemo` is easiest.
+
+Keep these two files unchanged in **Downloads**:
+
+- `Olist_Brazilian_Ecommerce_Original.zip`, the group's audited data. Don't extract or recompress it. The script checks its fingerprint.
+- `Member2_Catalog_Deliverables.zip` (or `Member2_Catalog_Deliverables_Fixed_v2.zip`), the group's Catalog report package. The script puts its `catalog.pbix` in the right place if it is not already there. It does not overwrite an existing file.
+
+If you don't have either ZIP, ask the group for the matching copy. Neither is included in Git.
+
+### 2. Check Python, PostgreSQL and Power BI
+
+- Install **Python 3.10 or newer**, **PostgreSQL with pgAdmin**, and a current [Power BI Desktop for Windows](https://learn.microsoft.com/en-us/power-bi/fundamentals/desktop-get-the-desktop). You don't need Power BI Pro to run the local demo.
+- Open **pgAdmin → Servers → PostgreSQL → Databases**. If `olist_dw` is missing, right-click **Databases → Create → Database**, enter `olist_dw`, and save. If it already exists, leave it alone. Use a dedicated local demo database.
+- The default settings are **localhost:5432**, database **olist_dw**, username **postgres**. For a different login, server or port, copy `config.example.ini` to `config.ini` and edit the matching values. Don't put a password in that file. For a different server/port or database, also change the Power BI data source to match.
+
+### 3. Install the libraries once, then load the warehouse
+
+In File Explorer, go to the folder with `demo.py`. Type **powershell** in the address bar and press Enter. Run these lines:
 
 ```powershell
 python -m pip install -r requirements.txt
 python demo.py
 ```
 
-The helper prepares the Catalog file locally when needed, runs the combined ETL, and checks each report's PostgreSQL totals before you open Power BI. `python demo.py --preflight` checks inputs without writing. For custom setups, see `python demo.py --help`.
+Use `py` in place of `python` if that is your Windows launcher. Enter your **PostgreSQL password** when prompted. No characters will appear while typing; that's normal. Wait for **PASS Sales**, **PASS Catalog**, and **PASS Service**. The command verifies the files, prepares Catalog, loads the three schemas, and compares their SQL baselines. It does not open or refresh Power BI.
 
-The lower-level entry point is still `python run_all.py`. Modules can also run individually with `python run_pipeline.py`, `python catalog/etl_catalog.py`, and `python service/etl/etl_service.py`. Loads are transactional within each mart, not one distributed transaction. If any stage fails, investigate before refreshing the reports.
+If a file is elsewhere, see `python demo.py --help` for explicit paths. For a read-only file check, run `python demo.py --preflight`. The lower-level loader is still `python run_all.py`; the individual loaders remain available.
 
-## Dashboards
+### 4. Open, refresh and test the reports
 
-| Dashboard | Open in Power BI Desktop |
+Open one report at a time. Select **Home → Refresh**. If Power BI prompts for credentials, choose **Database** and use the same PostgreSQL username and password from step 2. This is not your Microsoft login. If you're unsure of the username, check **pgAdmin → server Properties → Connection → Username**.
+
+| Open in Power BI Desktop | Set filters before checking | Expected numbers | Try one interaction |
+| --- | --- | --- | --- |
+| [Sales.pbip](powerbi/Sales.pbip) | Clear Purchase month, Customer state and Order status; headline numbers use all dates | **96,478** delivered orders with items; **BRL 13,221,498.11** merchandise; **BRL 137.04** per order; **3.00%** repeat buyers | Select a purchase month and clear it |
+| `catalog/catalog.pbix` | Jan 2017–Aug 2018; clear category and seller state | **109,880** delivered item rows; **96,211** distinct orders; **BRL 13,181,027.13** merchandise; **14.26%** freight share | Select a category and clear it |
+| [Service.pbip](service/powerbi/Service.pbip) | `is_core_period = True`; clear other filters | **96,203** valid deliveries; **6.79%** late; average review **4.29/5** on time vs **2.27/5** late | Select a customer state and clear it |
+
+**Sales filter tips.** Choose the slicer's clear-selection eraser to restore **All**. With `approved`, `shipped` or `canceled` selected, delivered-only cards can be blank by design. Use **All orders in selected status** instead. `shipped` is the recorded status of those orders, not a count of every order ever shipped. **Payment Mismatches** flags orders whose recorded payment differs from items plus freight by more than BRL 0.01, when both sides are available. It does not establish why an order was canceled or whether a refund was issued.
+
+**If a card cuts off the number.** Select the card, expand **Visualizations** on the right if collapsed, and click **Format visual** (paintbrush). Under **Callout value** reduce the text size or widen the card. This is different from the **Format** tab on the top ribbon.
+
+### 5. Save and rehearse the actual demo
+
+- Clear temporary filters and return Catalog and Service to their comparison period. **Ctrl+S** saves formatting in the project on your machine; it does not push to GitHub.
+- Use **File → Save As → Power BI Desktop file (.pbix)**. Keep local copies named `Sales-demo.pbix`, `Catalog-demo.pbix`, and `Service-demo.pbix`. Reopen each copy to confirm the imported data displays without another refresh. Take one screenshot per report as a fallback.
+- For the six-minute walkthrough, show **Sales → Catalog → Service**, about two minutes each. Show one filter per report and explain the business question it answers. Use the already-refreshed copies on stage; don't install, reload or refresh live unless required.
+
+## If a step fails
+
+| What you see | What to check |
 | --- | --- |
-| Sales and customers | [Sales.pbip](powerbi/Sales.pbip) |
-| Products and sellers | `catalog/catalog.pbix` (copy the separately supplied PBIX locally) |
-| Delivery and reviews | [Service.pbip](service/powerbi/Service.pbip) |
+| `demo.py` or `requirements.txt` not found | PowerShell must be in the extracted project folder, not the ZIP or its parent. |
+| Original ZIP invalid or Catalog missing | Use the supplied ZIP names in Downloads or the explicit paths shown by `python demo.py --help`. Do not recompress the source. |
+| Cannot connect to PostgreSQL | Test the same server and credentials in pgAdmin and check that `olist_dw` exists. |
+| Report opens without data | After all three SQL checks pass, run **Home → Refresh**. If all visuals are missing, reopen from the complete extracted folder with the report and semantic model companion folders intact. |
+| Power BI asks for credentials again | Choose **Database** and make sure the report's PostgreSQL source matches the demonstrated database. |
+| Totals don't match | Clear slicers and check the reporting period and eligible population. Sales headline totals are all dates; Catalog and Service use the core period. |
 
-Choose Refresh, provide the PostgreSQL database credentials, and adjust the server/database in Power Query if necessary. Keep the PBIP project folders together. See [dashboard and validation guide](docs/DASHBOARDS.md). Imported PBIX files, database settings and raw data stay local.
+## Data quality and reproducibility
 
-## Baseline results
+The original source reconciles to **99,441 orders and 112,650 item rows**. Sales aggregates item and payment rows separately before joining, so an order with two items and two payments doesn't turn into four rows. Catalog keeps item detail; distinct order counts must not be added across categories. Service compares actual and promised dates, excludes ineligible orders, and uses one representative review per order. Lower ratings on late deliveries are an association, not evidence that delay caused the score. Merchandise value excludes freight and doesn't represent platform revenue or profit.
 
-| Metric | Value |
-| --- | ---: |
-| Source orders | 99,441 |
-| Order items | 112,650 |
-| Delivered orders with items (all dates) | 96,478 |
-| Delivered merchandise value (all dates) | BRL 13,221,498.11 |
-| Average delivered order value (all dates) | BRL 137.04 |
-| Repeat buyer rate (all dates) | 3.00% |
-| Delivered catalog orders with items (core period) | 96,211 |
-| Delivered catalog merchandise (core period) | BRL 13,181,027.13 |
-| Delivered freight (core period) | BRL 2,192,092.88 |
-| Freight share (core period) | 14.26% |
-| Valid delivered service orders (core period) | 96,203 |
-| Late delivery rate (core period) | 6.79% |
-| Mean purchase-to-delivery time (core period) | 12.54 days |
+The core reporting period is **January 2017 through August 2018**; the warehouse retains all source dates. See [model and metric definitions](docs/MODEL.md), [dashboard details](docs/DASHBOARDS.md), [warehouse validation](docs/WAREHOUSE_VALIDATION.md), and [source and fingerprint](docs/DATA_SOURCE.md). Run `python -m unittest discover -s tests` for the demo helper tests. Raw data ZIPs, passwords, imported PBIX files and Power BI caches stay local.
 
-Core period: January 2017 through August 2018, inclusive (20 months). The warehouse retains all source dates. Headline sales metrics use all dates unless filtered. Catalog and service metrics use their stated eligibility rules; they should not be equated without aligning filters and populations. Merchandise value is not profit or platform revenue. Distinct orders and buyers are not additive across segments.
-
-## Repository
-
-- `demo.py` — local demo preparation and dashboard baseline checks
-- `run_all.py` — full ETL and cross-schema reconciliation
-- `run_pipeline.py`, `load_sales_source.py`, `sql/` — sales ingestion, model and analysis
-- `catalog/` — product/seller ETL and SQL
-- `service/` — delivery/review ETL, SQL and Power BI project
-- `powerbi/` — sales Power BI project
-- `docs/` — data source, model definitions, dashboard instructions and verified aggregate baselines
-- `data/`, `reports/` — local inputs and generated outputs (excluded from Git)
-
-## Verification and release checks
-
-The sales and service baselines were previously tested in PostgreSQL; the catalog source counts and monetary totals have been independently recalculated from CSVs. Run the combined pipeline twice and confirm the cross-schema audit passes. Run `python verify_results.py` and `python service/verify_service.py` for independent sales and service checks. Refresh all three reports in Power BI Desktop and compare the same filter selections. The combined Sales, Catalog and Service load passed twice against the audited source in isolated PostgreSQL; order and item counts reconciled on both runs. Power BI Desktop open, Refresh, slicers and Save As still need checking on the Windows presentation machine.
-
-## Source
-
-[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), licensed CC BY-NC-SA 4.0. Original data is not distributed by this repository. The dataset does not contain costs, inventory quantities or platform commissions.
+Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.

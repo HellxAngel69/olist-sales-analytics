@@ -1,1 +1,8 @@
-{"name":"Custom","textClasses":{"label":{"color":"#FFFFFF"}}}
+{
+  "name": "Custom",
+  "textClasses": {
+    "label": {
+      "color": "#FFFFFF"
+    }
+  }
+}
