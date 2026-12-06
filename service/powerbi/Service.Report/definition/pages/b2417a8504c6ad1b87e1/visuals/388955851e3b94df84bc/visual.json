@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Key Findings � Fixed Core-Period Baseline (Not Affected by Slicers)",
+                    "value": "Key Findings — Fixed Core-Period Baseline (Not Affected by Slicers)",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "14pt",
@@ -38,7 +38,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Finding 1 � Timeliness & Review Gap: Among valid delivered orders with reviews (core window: 2017-01 to 2018-08), Late Delivery orders average 2.27 stars (n = 6,378; 53.8% 1-star) vs. 4.29 stars for On-Time orders (n = 89,182; 6.6% 1-star) � a 2.02-star gap (correlational association only, not sole causality).",
+                    "value": "• Finding 1 — Timeliness & Review Gap: Among valid delivered orders with reviews (core window: 2017-01 to 2018-08), Late Delivery orders average 2.27 stars (n = 6,378; 53.8% 1-star) vs. 4.29 stars for On-Time orders (n = 89,182; 6.6% 1-star) — a 2.02-star gap (correlational association only, not sole causality).",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
@@ -56,7 +56,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Finding 2 � Temporal & Regional Concentration: Late delivery spiked in Mar 2018 (18.96%) and Feb 2018 (14.13%). Among high-volume states (>= 1,000 orders), CE (13.83%), BA (12.17%), and RJ (12.14%) record ~3x the late rate of SP (4.50%, 8.74 avg days).",
+                    "value": "• Finding 2 — Temporal & Regional Concentration: Late delivery spiked in Mar 2018 (18.96%) and Feb 2018 (14.13%). Among high-volume states (>= 1,000 orders), CE (13.83%), BA (12.17%), and RJ (12.14%) record ~3x the late rate of SP (4.50%, 8.74 avg days).",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
