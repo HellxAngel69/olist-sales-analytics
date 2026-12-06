@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Data Quality Audit (Full Warehouse: 2016�2018)",
+                    "value": "Data Quality Audit (Full Warehouse: 2016–2018)",
                     "textStyle": {
                       "fontWeight": "bold",
                       "fontSize": "14pt",
@@ -38,7 +38,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Delivered missing actual date: 8 orders (flagged)",
+                    "value": "• Delivered missing actual date: 8 orders (flagged)",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
@@ -49,7 +49,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Multi-review orders deduplicated: 547 orders (1 kept)",
+                    "value": "• Multi-review orders deduplicated: 547 orders (1 kept)",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
@@ -60,7 +60,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Orders without any review: 768 orders (NULL)",
+                    "value": "• Orders without any review: 768 orders (NULL)",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
@@ -71,7 +71,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "� Chronology flags (Carrier < Purchase | Delivered < Carrie",
+                    "value": "• Chronology flags (Carrier < Purchase | Delivered < Carrie",
                     "textStyle": {
                       "fontSize": "14pt",
                       "color": "#000000"
