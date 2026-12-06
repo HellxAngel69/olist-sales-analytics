@@ -61,14 +61,6 @@ Open one report at a time. Select **Home → Refresh**. If Power BI prompts for 
 
 **Sales filter tips.** Choose the slicer's clear-selection eraser to restore **All**. With `approved`, `shipped` or `canceled` selected, delivered-only cards can be blank by design. Use **All orders in selected status** instead. `shipped` is the recorded status of those orders, not a count of every order ever shipped. **Payment Mismatches** flags orders whose recorded payment differs from items plus freight by more than BRL 0.01, when both sides are available. It does not establish why an order was canceled or whether a refund was issued.
 
-**If a card cuts off the number.** Select the card, expand **Visualizations** on the right if collapsed, and click **Format visual** (paintbrush). Under **Callout value** reduce the text size or widen the card. This is different from the **Format** tab on the top ribbon.
-
-### 5. Save and rehearse the actual demo
-
-- Clear temporary filters and return Catalog and Service to their comparison period. **Ctrl+S** saves formatting in the project on your machine; it does not push to GitHub.
-- Use **File → Save As → Power BI Desktop file (.pbix)**. Keep local copies named `Sales-demo.pbix`, `Catalog-demo.pbix`, and `Service-demo.pbix`. Reopen each copy to confirm the imported data displays without another refresh. Take one screenshot per report as a fallback.
-- For the six-minute walkthrough, show **Sales → Catalog → Service**, about two minutes each. Show one filter per report and explain the business question it answers. Use the already-refreshed copies on stage; don't install, reload or refresh live unless required.
-
 ## If a step fails
 
 | What you see | What to check |
