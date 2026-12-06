@@ -26,18 +26,16 @@ The three schemas share the original source and connection settings. Each loader
 
 ## Quick start (Windows)
 
-1. Install Python 3.10+, PostgreSQL and Power BI Desktop.
-2. Create the database `olist_dw` once in pgAdmin using `CREATE DATABASE olist_dw;`. Skip if it exists.
-3. Install dependencies: `python -m pip install -r requirements.txt`.
-4. Copy `config.example.ini` to `config.ini` and set host, port, database and username. Passwords are entered interactively or provided through the PGPASSWORD environment variable.
-5. Place the unchanged source archive at `data/raw/Olist_Brazilian_Ecommerce_Original.zip`. See [source and fingerprint](docs/DATA_SOURCE.md).
-6. Run the full pipeline from the repository root:
+Follow the [demo checklist](docs/DEMO.md) for one-time setup, the rehearsal and the six-minute walkthrough. On the demo machine, keep the unchanged Olist ZIP and the team's Catalog ZIP in Downloads. With PostgreSQL running and the database `olist_dw` already created, run from the repository root:
 
-```bash
-python run_all.py
+```powershell
+python -m pip install -r requirements.txt
+python demo.py
 ```
 
-Use `--data` and `--config` to specify alternative paths. Each module can also run independently: `python run_pipeline.py`, `python catalog/etl_catalog.py`, or `python service/etl/etl_service.py`. Loads are transactional within each data mart, not one distributed transaction. If any stage fails, investigate the error before refreshing the reports.
+The helper prepares the Catalog file locally when needed, runs the combined ETL, and checks each report's PostgreSQL totals before you open Power BI. `python demo.py --preflight` checks inputs without writing. For custom setups, see `python demo.py --help`.
+
+The lower-level entry point is still `python run_all.py`. Modules can also run individually with `python run_pipeline.py`, `python catalog/etl_catalog.py`, and `python service/etl/etl_service.py`. Loads are transactional within each mart, not one distributed transaction. If any stage fails, investigate before refreshing the reports.
 
 ## Dashboards
 
@@ -71,6 +69,7 @@ Core period: January 2017 through August 2018, inclusive (20 months). The wareho
 
 ## Repository
 
+- `demo.py` — local demo preparation and dashboard baseline checks
 - `run_all.py` — full ETL and cross-schema reconciliation
 - `run_pipeline.py`, `load_sales_source.py`, `sql/` — sales ingestion, model and analysis
 - `catalog/` — product/seller ETL and SQL
@@ -81,7 +80,7 @@ Core period: January 2017 through August 2018, inclusive (20 months). The wareho
 
 ## Verification and release checks
 
-The sales and service baselines were previously tested in PostgreSQL; the catalog source counts and monetary totals have been independently recalculated from CSVs. Run the combined pipeline twice and confirm the cross-schema audit passes. Run `python verify_results.py` and `python service/verify_service.py` for independent sales and service checks. Refresh all three reports in Power BI Desktop and compare the same filter selections. The current combined catalog integration and Desktop refresh have not yet been verified in the target environment.
+The sales and service baselines were previously tested in PostgreSQL; the catalog source counts and monetary totals have been independently recalculated from CSVs. Run the combined pipeline twice and confirm the cross-schema audit passes. Run `python verify_results.py` and `python service/verify_service.py` for independent sales and service checks. Refresh all three reports in Power BI Desktop and compare the same filter selections. The combined Sales, Catalog and Service load passed twice against the audited source in isolated PostgreSQL; order and item counts reconciled on both runs. Power BI Desktop open, Refresh, slicers and Save As still need checking on the Windows presentation machine.
 
 ## Source
 

@@ -1,6 +1,6 @@
 # Dashboard guide
 
-Run `python run_all.py` before opening the reports. Use the same PostgreSQL connection in each report; the default is localhost:5432, database olist_dw.
+Run `python demo.py` before opening the reports; see the [Windows walkthrough](DEMO.md). Use the same PostgreSQL connection in each report; the default is localhost:5432, database olist_dw.
 
 ## Sales
 
@@ -8,7 +8,7 @@ Open `powerbi/Sales.pbip`. Refresh and clear slicers to verify BRL 13,221,498.11
 
 ## Catalog
 
-Copy the separately supplied original `catalog.pbix` into `catalog/`. Refresh using the PostgreSQL database. Set month to January 2017–August 2018 and clear category/state filters. Check 109,880 delivered items, 96,211 distinct orders, BRL 13,181,027.13 merchandise, BRL 2,192,092.88 freight and 14.26% freight share. Check the Top 10 categories, seller details, seller-state chart and monthly trend. Freight share is freight divided by item value plus freight. See [catalog dashboard setup](../catalog/powerbi/PowerBI_build_guide.md).
+The demo helper copies the separately supplied original `catalog.pbix` into `catalog/` when needed. If setting up manually, put that file in `catalog/`. Refresh using the PostgreSQL database. Set month to January 2017–August 2018 and clear category/state filters. Check 109,880 delivered items, 96,211 distinct orders, BRL 13,181,027.13 merchandise, BRL 2,192,092.88 freight and 14.26% freight share. Check the Top 10 categories, seller details, seller-state chart and monthly trend. Freight share is freight divided by item value plus freight. See [catalog dashboard setup](../catalog/powerbi/PowerBI_build_guide.md).
 
 ## Service
 
