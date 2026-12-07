@@ -2,7 +2,11 @@
 
 A data warehouse application for the Brazilian Olist marketplace. It brings fragmented order, item, payment, delivery and review records together in PostgreSQL so users can explore marketplace performance in three Power BI reports.
 
+Across **96,203 eligible deliveries** from January 2017 through August 2018, **6.79% arrived late**. Among reviewed orders in this group, on-time deliveries averaged **4.29/5**, compared with **2.27/5** for late deliveries. The Service dashboard lets you explore how this gap varies by customer state.
+
 [Quick start](#quick-start-on-windows) · [Reports](#reports-and-demo-checks) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
+
+![Sales dashboard showing delivered merchandise value, order volume and sales by state](docs/images/sales.png)
 
 ## Quick start on Windows
 
@@ -46,12 +50,6 @@ Try one filter per report: a purchase month in Sales, a category in Catalog, or 
 Previews show saved filter selections. Use the settings above when checking the exact demo totals.
 
 <details>
-<summary>Sales &amp; Customers · all dates</summary>
-
-![Sales dashboard with marketplace KPIs, monthly merchandise value and customer states](docs/images/sales.png)
-</details>
-
-<details>
 <summary>Products &amp; Sellers · Month = All</summary>
 
 ![Catalog dashboard with delivered item value, top categories and seller metrics](docs/images/catalog.png)
@@ -86,7 +84,9 @@ The original files reconcile to **99,441 orders** and **112,650 item rows**. The
 | [data/raw/](data/raw/) | Original, unchanged Olist ZIP |
 | [sql/](sql/), [catalog/](catalog/), [service/](service/) | Warehouse SQL and subject-area pipelines |
 | [docs/](docs/) | Model, data source and validation notes |
-| [tests/](tests/) | Demo packaging and validation tests |
+| [tests/](tests/) | Report packaging, delivery-date boundaries and order aggregation tests |
+
+The [validation workflow](.github/workflows/validate.yml) runs the tests, builds all three schemas in a fresh PostgreSQL database and verifies Sales and Service against the source CSVs. To run the tests locally after installing dependencies, use `python -m unittest discover -s tests -v`. Set `OLIST_TEST_DSN` to a PostgreSQL connection string to include the Sales aggregation test. It builds a temporary schema inside a transaction that rolls back.
 
 ## Troubleshooting
 

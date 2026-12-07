@@ -129,6 +129,29 @@ def read_pbix(source, length):
     return payload
 
 
+def report_pages_complete(report):
+    pages = report / "definition" / "pages"
+    metadata = json.loads((pages / "pages.json").read_text(encoding="utf-8-sig"))
+    order = metadata["pageOrder"]
+    if not isinstance(order, list) or not order or len(set(order)) != len(order):
+        return False
+    for name in order:
+        if not isinstance(name, str) or not name or name in {".", ".."} or Path(name).name != name:
+            return False
+        page = pages / name
+        definition = json.loads((page / "page.json").read_text(encoding="utf-8-sig"))
+        if definition["name"] != name:
+            return False
+        visuals = [folder for folder in (page / "visuals").iterdir() if folder.is_dir()]
+        if not visuals:
+            return False
+        for folder in visuals:
+            visual = json.loads((folder / "visual.json").read_text(encoding="utf-8-sig"))
+            if visual["name"] != folder.name:
+                return False
+    return True
+
+
 def project_complete(path):
     """Follow the PBIP to its report, then follow PBIR to the local model."""
     if not path.is_file():
@@ -155,7 +178,7 @@ def project_complete(path):
             and (definition / "model.tmdl").is_file()
             and any((definition / "tables").glob("*.tmdl"))
         )
-        return (model / "definition.pbism").is_file() and legacy != tmdl
+        return (model / "definition.pbism").is_file() and legacy != tmdl and report_pages_complete(report)
     except (OSError, ValueError, KeyError, IndexError, TypeError):
         return False
 

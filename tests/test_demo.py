@@ -42,6 +42,15 @@ class DemoTest(unittest.TestCase):
         self.assertFalse(project_complete(report))
         legacy = model / "model.bim"
         legacy.touch()
+        self.assertFalse(project_complete(report))
+        pages = report_dir / "definition" / "pages"
+        visual = pages / "overview" / "visuals" / "sales"
+        visual.mkdir(parents=True)
+        (pages / "pages.json").write_text('{"pageOrder":["overview"]}')
+        self.assertFalse(project_complete(report))
+        (pages / "overview" / "page.json").write_text('{"name":"overview"}')
+        self.assertFalse(project_complete(report))
+        (visual / "visual.json").write_text('{"name":"sales"}')
         self.assertTrue(project_complete(report))
         legacy.unlink()
         definition = model / "definition"
@@ -75,12 +84,13 @@ class DemoTest(unittest.TestCase):
 
     def test_package_is_used_only_when_the_target_is_missing(self):
         package = self.downloads / "Member2_Catalog_Deliverables.zip"
+        expected = stub_pbix()
         with zipfile.ZipFile(package, "w") as archive:
-            archive.writestr("deep/folder/catalog.pbix", stub_pbix())
+            archive.writestr("deep/folder/catalog.pbix", expected)
         target, payload = catalog_inputs(self.root, self.downloads, None)
         self.assertFalse(target.exists())
         install_catalog(target, payload)
-        self.assertEqual(target.read_bytes(), stub_pbix())
+        self.assertEqual(target.read_bytes(), expected)
         self.assertEqual(catalog_inputs(self.root, self.downloads, None), (target, None))
         with self.assertRaises(FileExistsError):
             install_catalog(target, payload)
