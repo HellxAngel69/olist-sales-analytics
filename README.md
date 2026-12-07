@@ -1,10 +1,48 @@
 # Olist Retail Analytics
 
-A data warehouse application for the Brazilian Olist marketplace. It brings fragmented order, item, payment, delivery and review records together in PostgreSQL so users can explore marketplace performance in three Power BI reports.
+A PostgreSQL warehouse for the Brazilian Olist marketplace powers a Streamlit application for investigating late orders and three Power BI reports for exploring marketplace performance.
+
+**[Mở demo ngay · Open the browser app](https://hellxangel69.github.io/olist-sales-analytics/)** — mở trên điện thoại hoặc máy tính, chọn một đơn để xem. The browser app uses a snapshot from the warehouse. The Streamlit app queries PostgreSQL directly.
+
+## Mở app sau khi tải toàn bộ repo
+
+1. [Tải toàn bộ dự án (.zip)](https://github.com/HellxAngel69/olist-sales-analytics/archive/refs/heads/main.zip) rồi **giải nén**.
+2. Trong thư mục vừa giải nén, mở thư mục **demo**. Nhấp đúp **Olist.html**. Nếu máy hỏi dùng ứng dụng nào, chọn Chrome, Edge, Firefox hoặc Safari. Bản này chạy ngay trong trình duyệt trên Windows, macOS và Linux, kể cả khi máy không có Internet.
+3. Chọn bang và khoảng ngày mua. Chọn một dòng trong danh sách đơn giao trễ để xem **người mua, ngày hẹn, ngày giao, phí vận chuyển và từng sản phẩm**. Chọn **Đặt lại bộ lọc** để quay về dữ liệu ban đầu.
+
+Bản HTML dùng dữ liệu thực đã xuất sẵn. Muốn trình diễn app Python truy vấn trực tiếp kho PostgreSQL, làm theo phần [chạy Streamlit](#chạy-streamlit-với-postgresql). Ba dashboard Power BI là một cách xem riêng trên Windows.
+
+## Chạy Streamlit với PostgreSQL
+
+Trên máy chạy app, cài **Python 3.11 hoặc 3.12** và chuẩn bị một PostgreSQL đang chạy. Tạo database riêng tên `olist_dw` (trong pgAdmin: **Databases → Create → Database**). Tài khoản chạy ETL cần quyền tạo schema và bảng trong database này. Ghi nhớ tên đăng nhập và mật khẩu.
+
+Mở terminal trong thư mục đã giải nén **có file `app.py` và `demo.py`**. Nếu dùng cài đặt mặc định (`localhost:5432`, user `postgres`, database `olist_dw`), giữ nguyên cấu hình. Nếu dùng thông tin khác, sao chép `config.example.ini` thành `config.ini` và sửa host, port, user hoặc dbname. Chỉ nhập mật khẩu khi được hỏi.
+
+**Windows · PowerShell**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-app.txt
+.\.venv\Scripts\python.exe demo.py
+.\.venv\Scripts\python.exe -m streamlit run app.py --server.address localhost
+```
+
+Nếu Windows nhận lệnh `python` thay cho `py`, dùng `python -m venv .venv` ở dòng đầu.
+
+**macOS hoặc Linux · Terminal**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-app.txt
+.venv/bin/python demo.py
+.venv/bin/python -m streamlit run app.py --server.address localhost
+```
+
+Lần đầu, đợi `demo.py` báo đủ **PASS Sales**, **PASS Catalog** và **PASS Service** trước khi chạy dòng cuối. Mở địa chỉ **Local URL** hiện trong terminal, nhập mật khẩu PostgreSQL ở thanh bên của app nếu được hỏi. Giữ terminal mở khi dùng app, nhấn **Ctrl+C** để dừng. Lần sau chỉ cần bật PostgreSQL và chạy lại dòng cuối. Power BI Desktop chỉ cần khi muốn mở các báo cáo Power BI.
 
 Across **96,203 eligible deliveries** from January 2017 through August 2018, **6.79% arrived late**. Among reviewed orders in this group, on-time deliveries averaged **4.29/5**, compared with **2.27/5** for late deliveries. The Service dashboard lets you explore how this gap varies by customer state.
 
-[Quick start](#quick-start-on-windows) · [Reports](#reports-and-demo-checks) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
+[Quick start](#quick-start-on-windows) · [Delivery investigation app](#delivery-investigation-app) · [Reports](#reports-and-demo-checks) · [How it works](#how-it-works) · [Troubleshooting](#troubleshooting)
 
 ![Sales dashboard showing delivered merchandise value, order volume and sales by state](docs/images/sales.png)
 
@@ -34,6 +72,21 @@ If Windows uses the Python launcher, substitute `py` for `python` in both comman
 ### 4. Open the reports
 
 Under `Dashboards/`, open the matching subfolder in the table below. Open its numbered file in Power BI Desktop and choose **Home → Refresh**. If asked, select **Database** authentication and enter your PostgreSQL username and password, not your Microsoft account. Keep Sales and Service with their companion folders.
+
+## Delivery investigation app
+
+After building the warehouse in step 3, run these commands from the project directory:
+
+```powershell
+python -m pip install -r requirements-app.txt
+python -m streamlit run app.py --server.address localhost
+```
+
+Open the local URL printed in the terminal. Enter the PostgreSQL password in the sidebar if prompted. The app uses the connection in `config.ini`, falling back to `config.example.ini`. To use a separate read-only account, set `OLIST_APP_USER` to its username before launching.
+
+Choose a customer state and purchase date range. The late rate counts late orders among eligible deliveries in that selection. Select a late order to see its promised and actual dates, customer rating, merchandise value, freight, recorded payment and itemized products. These details come directly from the Service, Sales and Catalog schemas.
+
+The buyer profile shows the city, state and postal code prefix recorded for the selected order. It uses the anonymous buyer ID to count all orders and late deliveries for that buyer across the full warehouse, including orders outside the current filters.
 
 ## Reports and demo checks
 
@@ -70,6 +123,8 @@ flowchart LR
     C --> D["Sales · orders and customers"]
     C --> E["Catalog · items and sellers"]
     C --> F["Service · delivery and reviews"]
+    C --> G["Streamlit · investigate late orders"]
+    C --> H["Portable browser demo · exported snapshot"]
 ```
 
 - **Sales** aggregates items and payments before joining them at the order level, avoiding double-counting. Merchandise subtotal excludes freight and is not profit or platform revenue.

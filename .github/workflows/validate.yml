@@ -30,8 +30,20 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-app.txt
       - run: python -m unittest discover -s tests -v
       - run: python demo.py
       - run: python verify_results.py
       - run: python service/verify_service.py --config config.example.ini
+      - name: Open the Streamlit app against the loaded warehouse
+        run: |
+          python - <<'PY'
+          from streamlit.testing.v1 import AppTest
+          app = AppTest.from_file("app.py", default_timeout=30).run()
+          assert not app.exception and not app.error
+          assert app.metric[0].value == "96,203" and app.metric[2].value == "6.79%"
+          app.selectbox[0].set_value("SP").run()
+          assert not app.exception and not app.error
+          assert set(app.dataframe[0].value.state) == {"SP"}
+          assert any(metric.label == "Orders placed" for metric in app.metric)
+          PY
