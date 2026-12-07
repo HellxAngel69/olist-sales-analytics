@@ -6,6 +6,7 @@ import getpass
 import hashlib
 import importlib.util
 import io
+import json
 import os
 import subprocess
 import sys
@@ -20,7 +21,7 @@ CATALOG_PACKAGES = (
     "Member2_Catalog_Deliverables_Fixed_v2.zip",
     "Member2_Catalog_Deliverables.zip",
 )
-REPORTS = ("powerbi/Sales.pbip", "catalog/catalog.pbix", "service/powerbi/Service.pbip")
+REPORTS = ("Dashboards/01 Sales.pbip", "Dashboards/02 Catalog.pbix", "Dashboards/03 Service.pbip")
 CATALOG_LIMIT = 100 * 1024 * 1024
 
 CHECKS = (
@@ -129,21 +130,34 @@ def read_pbix(source, length):
 
 
 def project_complete(path):
-    report = path.with_suffix(".Report")
-    model = path.with_suffix(".SemanticModel")
-    definition = model / "definition"
-    legacy = (model / "model.bim").is_file()
-    tmdl = (
-        (definition / "database.tmdl").is_file()
-        and (definition / "model.tmdl").is_file()
-        and any((definition / "tables").glob("*.tmdl"))
-    )
-    return (
-        path.is_file()
-        and (report / "definition.pbir").is_file()
-        and (model / "definition.pbism").is_file()
-        and legacy != tmdl
-    )
+    """Follow the PBIP to its report, then follow PBIR to the local model."""
+    if not path.is_file():
+        return False
+    try:
+        project = json.loads(path.read_text(encoding="utf-8-sig"))
+        report_path = project["artifacts"][0]["report"]["path"]
+        if not isinstance(report_path, str) or not report_path or Path(report_path).is_absolute():
+            return False
+        report = (path.parent / report_path).resolve()
+        if not report.is_relative_to(path.parent.resolve()):
+            return False
+        descriptor = json.loads((report / "definition.pbir").read_text(encoding="utf-8-sig"))
+        model_path = descriptor["datasetReference"]["byPath"]["path"]
+        if not isinstance(model_path, str) or not model_path or Path(model_path).is_absolute():
+            return False
+        model = (report / model_path).resolve()
+        if not model.is_relative_to(path.parent.resolve()):
+            return False
+        definition = model / "definition"
+        legacy = (model / "model.bim").is_file()
+        tmdl = (
+            (definition / "database.tmdl").is_file()
+            and (definition / "model.tmdl").is_file()
+            and any((definition / "tables").glob("*.tmdl"))
+        )
+        return (model / "definition.pbism").is_file() and legacy != tmdl
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return False
 
 
 def install_catalog(path, payload):

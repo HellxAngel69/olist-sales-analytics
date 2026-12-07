@@ -3,7 +3,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "Service.Report"
+        "path": "_Report files/Service.Report"
       }
     }
   ],

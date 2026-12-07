@@ -30,11 +30,13 @@ class DemoTest(unittest.TestCase):
 
     def test_power_bi_project_accepts_one_complete_model_format(self):
         report = self.root / "Sample.pbip"
-        report.touch()
-        report_dir = report.with_suffix(".Report")
-        report_dir.mkdir()
-        (report_dir / "definition.pbir").touch()
-        model = report.with_suffix(".SemanticModel")
+        report.write_text('{"artifacts":[{"report":{"path":"_Report files/Sample.Report"}}]}')
+        report_dir = self.root / "_Report files" / "Sample.Report"
+        report_dir.mkdir(parents=True)
+        (report_dir / "definition.pbir").write_text(
+            '{"datasetReference":{"byPath":{"path":"../Sample.SemanticModel"}}}'
+        )
+        model = report_dir.with_suffix(".SemanticModel")
         model.mkdir()
         (model / "definition.pbism").touch()
         self.assertFalse(project_complete(report))
@@ -50,6 +52,13 @@ class DemoTest(unittest.TestCase):
         (definition / "tables" / "orders.tmdl").touch()
         self.assertTrue(project_complete(report))
         legacy.touch()
+        self.assertFalse(project_complete(report))
+
+    def test_project_rejects_invalid_report_pointer(self):
+        report = self.root / "Broken.pbip"
+        report.write_text('{"artifacts":[{"report":{"path":"does-not-exist"}}]}')
+        self.assertFalse(project_complete(report))
+        report.write_text('not valid JSON')
         self.assertFalse(project_complete(report))
 
     def test_wrong_source_is_rejected(self):

@@ -1,14 +1,14 @@
 # Open the sales dashboard in Power BI Desktop
 
-The editable project is `powerbi/Sales.pbip`. Its report layout and semantic model are versioned as text, so no imported customer records need to be stored in Git. Power BI Desktop is a Windows application. The project definitions were checked against Microsoft PBIP/PBIR schemas and field references; the first interactive Desktop open, refresh and PBIX save must be verified on the owner's Windows installation.
+The editable project is `Dashboards/01 Sales.pbip`. Its report layout and semantic model are versioned as text, so no imported customer records need to be stored in Git. Power BI Desktop is a Windows application. The project definitions were checked against Microsoft PBIP/PBIR schemas and field references; the first interactive Desktop open, refresh and PBIX save must be verified on the owner's Windows installation.
 
 ## First run
 
 1. Keep the entire `powerbi` folder together. Run `python run_pipeline.py` in the repository first.
-2. Double-click `powerbi/Sales.pbip` (or open it from a current Power BI Desktop). If project/enhanced-report support is not enabled, use File > Options and settings > Options > Preview features and enable the relevant Power BI Project/PBIR features if available; restart Desktop.
+2. Double-click `Dashboards/01 Sales.pbip` (or open it from a current Power BI Desktop). If project/enhanced-report support is not enabled, use File > Options and settings > Options > Preview features and enable the relevant Power BI Project/PBIR features if available; restart Desktop.
 3. Select **Refresh**. The import model reads `sales.v_dashboard_orders` from `localhost:5432`, database `olist_dw`. When Power BI asks for PostgreSQL credentials, choose Database authentication and enter your local PostgreSQL username/password. Use the same database settings as `config.ini`. If your server or port differs, change the `Source` step in Transform Data > Orders > Advanced Editor.
 4. Confirm all the cards and charts populate and clear all slicers. Cross-check against `docs/results/sales_kpis.csv`, `repeat_buyers.csv` and `payment_checks.csv`.
-5. Choose File > Save As > Power BI Desktop file (.pbix) and save as `sales.pbix` in the `powerbi` folder. This imported-data file is ignored by Git; send it to your group separately if required.
+5. Choose File > Save As > Power BI Desktop file (.pbix) and save as `sales.pbix` outside the project folder. This imported-data file is ignored by Git; send it to your group separately if required.
 
 ## Dashboard
 
@@ -45,6 +45,6 @@ in
     Types
 ```
 
-If Desktop does not recognize the project format, create a blank PBIX and import the same PostgreSQL view or CSV. Rename the model table to `Orders`; rename the fields as in `powerbi/Sales.SemanticModel/model.bim`. Use the measure expressions in `model.bim`, add the three slicers, cards, line chart and bar chart described above. Do not aggregate distinct buyer counts from monthly or state CSV totals.
+If Desktop does not recognize the project format, create a blank PBIX and import the same PostgreSQL view or CSV. Rename the model table to `Orders`; rename the fields as in `Dashboards/_Report files/Sales.SemanticModel/model.bim`. Use the measure expressions in `model.bim`, add the three slicers, cards, line chart and bar chart described above. Do not aggregate distinct buyer counts from monthly or state CSV totals.
 
 References: [Microsoft Power BI Projects](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview), [PBIR](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-report), [semantic models](https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-dataset).

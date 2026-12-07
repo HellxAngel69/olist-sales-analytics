@@ -298,7 +298,7 @@ def main():
         load(connection, dim_date, dim_customer, fact)
     with psycopg.connect(**settings, password=password, connect_timeout=5) as connection:
         export_results(connection, ROOT / "reports/service")
-    print("Service pipeline passed. Open service/powerbi/Service.pbip and Refresh.")
+    print("Service pipeline passed. Open Dashboards/03 Service.pbip and Refresh.")
 
 
 if __name__ == "__main__":

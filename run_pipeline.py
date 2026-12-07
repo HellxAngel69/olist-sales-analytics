@@ -125,7 +125,7 @@ def main():
     (report_dir / "warehouse_checks.json").write_text(
         json.dumps({"status": "passed", **checks}, indent=2) + "\n", encoding="utf-8")
     print(f"\nPipeline completed: {checks['order_rows']:,} orders; all checks passed.")
-    print("Open powerbi/Sales.pbip and select Refresh. See docs/POWER_BI.md.")
+    print("Open Dashboards/01 Sales.pbip and select Refresh. See docs/POWER_BI.md.")
 
 
 if __name__ == "__main__":

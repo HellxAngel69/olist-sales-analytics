@@ -13,9 +13,7 @@ The source contains nine CSV files. The warehouse uses orders, customers, order 
 | `olist_order_items_dataset.csv` | `order_id`, `order_item_id` | Merchandise and freight values |
 | `olist_order_payments_dataset.csv` | `order_id`, `payment_sequential` | Payment records |
 
-The original project download is also available in the accompanying
-`Olist_Brazilian_Ecommerce_Original.zip` supplied separately to the group.
-Raw data are deliberately excluded from this repository.
+The original archive is included unchanged at `data/raw/Olist_Brazilian_Ecommerce_Original.zip` in the [complete demo ZIP](../README.md#1-download-and-extract-the-complete-demo). Do not extract or re-compress the inner archive. It is not tracked in the source-code download.
 
 ## Original file verification
 
@@ -47,5 +45,5 @@ requirements or the platform's actual revenue from these files.
 
 ## License
 
-Credit Olist and the original source. Data license: CC BY-NC-SA 4.0.
+Credit Olist and the original source. Data license: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 Check the original dataset page for the complete attribution and license terms.

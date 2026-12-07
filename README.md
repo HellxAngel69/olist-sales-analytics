@@ -19,16 +19,11 @@ flowchart LR
 
 ## Run it on Windows
 
-### 1. Download the project and gather the two ZIPs
+### 1. Download and extract the complete demo
 
-Open the repository's **main** branch, choose **Code → Download ZIP**, and use **Extract All**. Open the extracted folder that contains `demo.py`, `requirements.txt`, `powerbi`, `catalog`, and `service`. Keep the whole folder together; a standalone `.pbip` file is not a complete report. A short path like `D:\OlistDemo` is easiest.
+[**Download Olist_Demo_Complete.zip**](https://github.com/HellxAngel69/olist-sales-analytics/releases/download/olist-demo-v1/Olist_Demo_Complete.zip)
 
-Keep these two files unchanged in **Downloads**:
-
-- `Olist_Brazilian_Ecommerce_Original.zip`, the group's audited data. Don't extract or recompress it. The script checks its fingerprint.
-- `Member2_Catalog_Deliverables.zip` (or `Member2_Catalog_Deliverables_Fixed_v2.zip`), the group's Catalog report package. The script puts its `catalog.pbix` in the right place if it is not already there. It does not overwrite an existing file.
-
-If you don't have either ZIP, ask the group for the matching copy. Neither is included in Git.
+Use this ZIP rather than **Code → Download ZIP**, which only contains source files. Extract the outer ZIP and read `START-HERE.txt`. The original data archive and all three dashboards are included; no files need to be requested separately. Keep the entire extracted folder together. Do not extract or recompress the inner ZIP in `data/raw/`.
 
 ### 2. Check Python, PostgreSQL and Power BI
 
@@ -51,13 +46,13 @@ If a file is elsewhere, see `python demo.py --help` for explicit paths. For a re
 
 ### 4. Open, refresh and test the reports
 
-Open one report at a time. Select **Home → Refresh**. If Power BI prompts for credentials, choose **Database** and use the same PostgreSQL username and password from step 2. This is not your Microsoft login. If you're unsure of the username, check **pgAdmin → server Properties → Connection → Username**.
+Open the **Dashboards** folder and use the three numbered files below, one at a time. Leave the `_Report files` folder in place. Select **Home → Refresh**. If Power BI prompts for credentials, choose **Database** and use the same PostgreSQL username and password from step 2. This is not your Microsoft login. If you're unsure of the username, check **pgAdmin → server Properties → Connection → Username**.
 
 | Open in Power BI Desktop | Set filters before checking | Expected numbers | Try one interaction |
 | --- | --- | --- | --- |
-| [Sales.pbip](powerbi/Sales.pbip) | Clear Purchase month, Customer state and Order status; headline numbers use all dates | **96,478** delivered orders with items; **BRL 13,221,498.11** merchandise; **BRL 137.04** per order; **3.00%** repeat buyers | Select a purchase month and clear it |
-| `catalog/catalog.pbix` | Jan 2017–Aug 2018; clear category and seller state | **109,880** delivered item rows; **96,211** distinct orders; **BRL 13,181,027.13** merchandise; **14.26%** freight share | Select a category and clear it |
-| [Service.pbip](service/powerbi/Service.pbip) | `is_core_period = True`; clear other filters | **96,203** valid deliveries; **6.79%** late; average review **4.29/5** on time vs **2.27/5** late | Select a customer state and clear it |
+| `01 Sales.pbip` | Clear Purchase month, Customer state and Order status; headline numbers use all dates | **96,478** delivered orders with items; **BRL 13,221,498.11** merchandise; **BRL 137.04** per order; **3.00%** repeat buyers | Select a purchase month and clear it |
+| `02 Catalog.pbix` | Jan 2017–Aug 2018; clear category and seller state | **109,880** delivered item rows; **96,211** distinct orders; **BRL 13,181,027.13** merchandise; **14.26%** freight share | Select a category and clear it |
+| `03 Service.pbip` | `is_core_period = True`; clear other filters | **96,203** valid deliveries; **6.79%** late; average review **4.29/5** on time vs **2.27/5** late | Select a customer state and clear it |
 
 **Sales filter tips.** Choose the slicer's clear-selection eraser to restore **All**. With `approved`, `shipped` or `canceled` selected, delivered-only cards can be blank by design. Use **All orders in selected status** instead. `shipped` is the recorded status of those orders, not a count of every order ever shipped. **Payment Mismatches** flags orders whose recorded payment differs from items plus freight by more than BRL 0.01, when both sides are available. It does not establish why an order was canceled or whether a refund was issued.
 
@@ -66,7 +61,7 @@ Open one report at a time. Select **Home → Refresh**. If Power BI prompts for 
 | What you see | What to check |
 | --- | --- |
 | `demo.py` or `requirements.txt` not found | PowerShell must be in the extracted project folder, not the ZIP or its parent. |
-| Original ZIP invalid or Catalog missing | Use the supplied ZIP names in Downloads or the explicit paths shown by `python demo.py --help`. Do not recompress the source. |
+| Original ZIP invalid or Catalog missing | Extract the complete demo ZIP again. The inner data archive and Catalog report are already in their correct folders. |
 | Cannot connect to PostgreSQL | Test the same server and credentials in pgAdmin and check that `olist_dw` exists. |
 | Report opens without data | After all three SQL checks pass, run **Home → Refresh**. If all visuals are missing, reopen from the complete extracted folder with the report and semantic model companion folders intact. |
 | Power BI asks for credentials again | Choose **Database** and make sure the report's PostgreSQL source matches the demonstrated database. |
@@ -76,6 +71,6 @@ Open one report at a time. Select **Home → Refresh**. If Power BI prompts for 
 
 The original source reconciles to **99,441 orders and 112,650 item rows**. Sales aggregates item and payment rows separately before joining, so an order with two items and two payments doesn't turn into four rows. Catalog keeps item detail; distinct order counts must not be added across categories. Service compares actual and promised dates, excludes ineligible orders, and uses one representative review per order. Lower ratings on late deliveries are an association, not evidence that delay caused the score. Merchandise value excludes freight and doesn't represent platform revenue or profit.
 
-The core reporting period is **January 2017 through August 2018**; the warehouse retains all source dates. See [model and metric definitions](docs/MODEL.md), [dashboard details](docs/DASHBOARDS.md), [warehouse validation](docs/WAREHOUSE_VALIDATION.md), and [source and fingerprint](docs/DATA_SOURCE.md). Run `python -m unittest discover -s tests` for the demo helper tests. Raw data ZIPs, passwords, imported PBIX files and Power BI caches stay local.
+The core reporting period is **January 2017 through August 2018**; the warehouse retains all source dates. See [model and metric definitions](docs/MODEL.md), [dashboard details](docs/DASHBOARDS.md), [warehouse validation](docs/WAREHOUSE_VALIDATION.md), and [source and fingerprint](docs/DATA_SOURCE.md). Run `python -m unittest discover -s tests` for the demo helper tests. Binary demo inputs are bundled in the GitHub Release, not tracked in Git. Passwords, local caches and generated exports are not bundled.
 
-Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), CC BY-NC-SA 4.0.
+Source: [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
