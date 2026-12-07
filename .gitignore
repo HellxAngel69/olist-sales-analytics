@@ -1,6 +1,5 @@
-# Source data and generated databases stay on your computer.
+# Ignore extra source files and generated outputs.
 data/raw/*
-!data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
 reports/*
@@ -30,3 +29,7 @@ config.ini
 # Power BI Desktop user settings and imported cache.
 **/.pbi/
 *.pbix
+
+# Only the two audited demo inputs are tracked.
+!/data/raw/Olist_Brazilian_Ecommerce_Original.zip
+!/Dashboards/Catalog/02 Catalog.pbix

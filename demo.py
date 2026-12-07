@@ -21,7 +21,7 @@ CATALOG_PACKAGES = (
     "Member2_Catalog_Deliverables_Fixed_v2.zip",
     "Member2_Catalog_Deliverables.zip",
 )
-REPORTS = ("Dashboards/01 Sales.pbip", "Dashboards/02 Catalog.pbix", "Dashboards/03 Service.pbip")
+REPORTS = ("Dashboards/Sales/01 Sales.pbip", "Dashboards/Catalog/02 Catalog.pbix", "Dashboards/Service/03 Service.pbip")
 CATALOG_LIMIT = 100 * 1024 * 1024
 
 CHECKS = (

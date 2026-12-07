@@ -13,7 +13,7 @@ The source contains nine CSV files. The warehouse uses orders, customers, order 
 | `olist_order_items_dataset.csv` | `order_id`, `order_item_id` | Merchandise and freight values |
 | `olist_order_payments_dataset.csv` | `order_id`, `payment_sequential` | Payment records |
 
-The original archive is included unchanged at `data/raw/Olist_Brazilian_Ecommerce_Original.zip` in the [complete demo ZIP](../README.md#1-download-and-extract-the-complete-demo). Do not extract or re-compress the inner archive. It is not tracked in the source-code download.
+The original archive is included unchanged at `data/raw/Olist_Brazilian_Ecommerce_Original.zip` in the [main repository download](../README.md#1-download-and-extract-main). Do not extract or re-compress the inner archive.
 
 ## Original file verification
 

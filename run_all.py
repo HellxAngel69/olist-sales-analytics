@@ -71,7 +71,7 @@ def main():
         if amount_mismatches:
             raise ValueError(f"Sales/catalog monetary audit failed: {amount_mismatches} orders.")
     print(f"\nWarehouse audit passed: {orders:,} orders and {catalog_rows:,} item rows reconcile.")
-    print("Dashboards: Dashboards/01 Sales.pbip | Dashboards/02 Catalog.pbix (local) | Dashboards/03 Service.pbip")
+    print("Dashboards: Dashboards/Sales/01 Sales.pbip | Dashboards/Catalog/02 Catalog.pbix | Dashboards/Service/03 Service.pbip")
 
 
 if __name__ == "__main__":
