@@ -6,7 +6,7 @@ import getpass
 import os
 import subprocess
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from threading import Lock
 
@@ -40,10 +40,21 @@ def run_loaders(data, config, password):
             if process.wait():
                 raise subprocess.CalledProcessError(process.returncode, command)
 
+    status = {}
     with ThreadPoolExecutor(max_workers=len(loaders)) as pool:
-        futures = [pool.submit(run_loader, name, script) for name, script in loaders.items()]
-        for future in futures:
-            future.result()
+        jobs = {pool.submit(run_loader, name, script): name for name, script in loaders.items()}
+        for job in as_completed(jobs):
+            name = jobs[job]
+            try:
+                job.result()
+            except (OSError, subprocess.CalledProcessError) as error:
+                status[name] = "FAILED"
+                log(name, f"FAILED: {error}")
+            else:
+                status[name] = "OK"
+    print("Loaders: " + ", ".join(f"{name}={status[name]}" for name in loaders), flush=True)
+    if "FAILED" in status.values():
+        raise ValueError("Warehouse audit skipped. Fix the failed loader and rerun before refreshing Power BI.")
 
 
 def main():

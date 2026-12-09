@@ -69,8 +69,10 @@ SELECT
         2
     )                                                                   AS one_star_pct
 FROM service.fact_order_service AS f
+JOIN service.dim_date AS d ON d.date_key = f.purchase_date_key
 WHERE f.is_valid_delivery_kpi = TRUE
   AND f.has_review = TRUE
+  AND d.is_core_period
 GROUP BY f.is_late_delivery
 ORDER BY f.is_late_delivery;
 

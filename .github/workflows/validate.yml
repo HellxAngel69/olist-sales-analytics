@@ -35,6 +35,15 @@ jobs:
       - run: python demo.py
       - run: python verify_results.py
       - run: python service/verify_service.py --config config.example.ini
+      - name: Check reviewed deliveries in the dashboard period
+        run: diff --strip-trailing-cr service/docs/results/q3_review_by_late_status.csv reports/service/q3_review_by_late_status.csv
+      - name: Compare the published browser demo with the freshly loaded warehouse
+        run: |
+          python demo/export_browser.py
+          git diff --exit-code --quiet -- demo/Olist.html || {
+            echo "Regenerate demo/Olist.html from the audited warehouse and commit it."
+            exit 1
+          }
       - name: Open the Streamlit app against the loaded warehouse
         run: |
           python - <<'PY'
