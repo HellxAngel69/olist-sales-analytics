@@ -6,11 +6,44 @@ import getpass
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Lock
 
 import psycopg
 
 ROOT = Path(__file__).resolve().parent
+
+
+def run_loaders(data, config, password):
+    loaders = {
+        "Sales": ROOT / "run_pipeline.py",
+        "Catalog": ROOT / "catalog/etl_catalog.py",
+        "Service": ROOT / "service/etl/etl_service.py",
+    }
+    env = dict(os.environ, PGPASSWORD=password, PYTHONUNBUFFERED="1", PYTHONIOENCODING="utf-8")
+    output_lock = Lock()
+
+    def log(name, message):
+        with output_lock:
+            print(f"[{name}] {message}", flush=True)
+
+    def run_loader(name, script):
+        command = [sys.executable, str(script), "--data", str(data), "--config", str(config)]
+        log(name, "Starting")
+        with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                              text=True, encoding="utf-8", errors="replace") as process:
+            for line in process.stdout:
+                message = line.rstrip()
+                if message:
+                    log(name, message)
+            if process.wait():
+                raise subprocess.CalledProcessError(process.returncode, command)
+
+    with ThreadPoolExecutor(max_workers=len(loaders)) as pool:
+        futures = [pool.submit(run_loader, name, script) for name, script in loaders.items()]
+        for future in futures:
+            future.result()
 
 
 def main():
@@ -26,11 +59,7 @@ def main():
     password = os.environ.get("PGPASSWORD")
     if password is None:
         password = getpass.getpass("PostgreSQL password: ")
-    env = dict(os.environ, PGPASSWORD=password)
-    for script in ("run_pipeline.py", "catalog/etl_catalog.py", "service/etl/etl_service.py"):
-        print(f"\n=== {script} ===", flush=True)
-        subprocess.run([sys.executable, str(ROOT / script), "--data", str(args.data.resolve()),
-                        "--config", str(args.config.resolve())], env=env, check=True)
+    run_loaders(args.data.resolve(), args.config.resolve(), password)
 
     # Integration audit only; each loader is independent.
     with psycopg.connect(**settings, password=password, connect_timeout=5) as connection:
