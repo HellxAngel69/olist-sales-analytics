@@ -51,20 +51,50 @@ def show_orders(db):
         st.info("No late deliveries for this selection.")
         return
 
-    orders = db.execute("""
+    priority = st.toggle("Prioritize five orders")
+    key = f"orders-{state}-{span[0]}-{span[1]}-{priority}"
+    if priority:
+        delay_col, score_col, rank_col = st.columns(3)
+        days = delay_col.number_input("Minimum days late", min_value=1, value=7, step=1)
+        score = score_col.selectbox("Maximum review score", [1, 2, 3, 4, 5], index=1)
+        rank = rank_col.selectbox("Rank first by", ["Merchandise value", "Days late"])
+        key += f"-{days}-{score}-{rank}"
+    query = """
         SELECT f.order_id, c.customer_state AS state,
                f.order_estimated_delivery_date::date AS promised,
                f.order_delivered_customer_date::date AS delivered,
                f.order_delivered_customer_date::date - f.order_estimated_delivery_date::date AS days_late,
                f.review_score
-    """ + cohort + " AND f.is_late_delivery ORDER BY days_late DESC, f.order_id", params).fetchall()
-    st.subheader("Late orders")
-    st.caption("Select a row to inspect its payment and items. Orders are sorted by days late.")
+    """ + cohort + " AND f.is_late_delivery"
+    if priority:
+        sort = ("s.merchandise_brl DESC NULLS LAST, q.days_late DESC" if rank == "Merchandise value"
+                else "q.days_late DESC, s.merchandise_brl DESC NULLS LAST")
+        query = f"""
+            SELECT q.*, s.merchandise_brl, count(*) OVER () AS matching
+            FROM ({query}) q LEFT JOIN sales.v_dashboard_orders s USING (order_id)
+            WHERE q.days_late >= %s AND q.review_score <= %s
+            ORDER BY {sort}, q.order_id LIMIT 5
+        """
+        params.extend([days, score])
+    else:
+        query += " ORDER BY days_late DESC, f.order_id"
+    orders = db.execute(query, params).fetchall()
+    if priority:
+        total = orders[0]["matching"] if orders else 0
+        st.subheader(f"Priority list: {len(orders)} of {total:,} matching orders")
+        st.caption("Only reviewed orders qualify. Merchandise excludes freight. Select a row to investigate.")
+        if not orders:
+            st.info("Try fewer days late, a higher review cutoff, or a wider purchase period.")
+            return
+    else:
+        st.subheader("Late orders")
+        st.caption("Select a row to inspect its payment and items. Orders are sorted by days late.")
     selection = st.dataframe(
-        pd.DataFrame(orders), hide_index=True, height=300,
+        pd.DataFrame(orders).drop(columns=["matching"], errors="ignore"), hide_index=True, height=300,
         column_config={"order_id": "Order ID", "state": "State", "promised": "Promised",
-                       "delivered": "Delivered", "days_late": "Days late", "review_score": "Review / 5"},
-        key=f"orders-{state}-{span[0]}-{span[1]}", on_select="rerun", selection_mode="single-row",
+                       "delivered": "Delivered", "days_late": "Days late", "review_score": "Review / 5",
+                       "merchandise_brl": st.column_config.NumberColumn("Merchandise (BRL)", format="%.2f")},
+        key=key, on_select="rerun", selection_mode="single-row",
     )
     selected = selection.selection.rows
     order = orders[selected[0]] if selected and selected[0] < len(orders) else orders[0]

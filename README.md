@@ -14,6 +14,8 @@ Bản HTML dùng dữ liệu thực đã xuất sẵn. Muốn trình diễn app 
 
 ## Chạy Streamlit với PostgreSQL
 
+**Chọn 5 đơn để điều tra.** Trong demo web, chọn bang khách hàng rồi bật **Ưu tiên 5 đơn cần xem trước**. Trong Streamlit, bật **Prioritize five orders**. Đặt số ngày trễ tối thiểu và điểm đánh giá tối đa, sau đó chọn xếp theo giá trị hàng hoặc số ngày trễ. Ba KPI đầu trang vẫn mô tả toàn bộ nhóm theo bang và ngày mua. Danh sách ưu tiên chỉ xét đơn có đánh giá và hiển thị tối đa năm đơn. Nếu hai đơn bằng nhau ở tiêu chí chính, ứng dụng dùng tiêu chí còn lại, rồi mã đơn để phân hạng. Chọn một dòng để xem sản phẩm, bang người bán và khoản thanh toán.
+
 Trên máy chạy app, cài **Python 3.11 hoặc 3.12** và chuẩn bị một PostgreSQL đang chạy. Tạo database riêng tên `olist_dw` (trong pgAdmin: **Databases → Create → Database**). Tài khoản chạy ETL cần quyền tạo schema và bảng trong database này. Ghi nhớ tên đăng nhập và mật khẩu.
 
 Mở terminal trong thư mục đã giải nén **có file `app.py` và `demo.py`**. Nếu dùng cài đặt mặc định (`localhost:5432`, user `postgres`, database `olist_dw`), giữ nguyên cấu hình. Nếu dùng thông tin khác, sao chép `config.example.ini` thành `config.ini` và sửa host, port, user hoặc dbname. Chỉ nhập mật khẩu khi được hỏi.

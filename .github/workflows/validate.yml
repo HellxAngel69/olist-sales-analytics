@@ -55,4 +55,15 @@ jobs:
           assert not app.exception and not app.error
           assert set(app.dataframe[0].value.state) == {"SP"}
           assert any(metric.label == "Orders placed" for metric in app.metric)
+          app.toggle[0].set_value(True).run()
+          assert not app.exception and not app.error
+          assert any(h.value == "Priority list: 5 of 503 matching orders" for h in app.subheader)
+          assert app.metric[1].value == "1,817"
+          priority = app.dataframe[0].value
+          assert priority.order_id.str[:8].tolist() == ["9b4ea4ff", "88ce73cc", "061304e4", "97b8a149", "88b67ddb"]
+          app.selectbox[2].set_value("Days late").run()
+          assert app.dataframe[0].value.iloc[0].days_late == 175
+          app.number_input[0].set_value(1000).run()
+          assert any(h.value == "Priority list: 0 of 0 matching orders" for h in app.subheader)
+          assert not app.dataframe and not app.exception
           PY

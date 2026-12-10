@@ -21,7 +21,13 @@ li{margin-bottom:6px}footer{margin:25px 0;color:#51665d;font-size:.9rem}a{color:
 <label>Đến hết ngày<input type="date" id="end" value="2018-08-31"></label>
 <button id="reset">Đặt lại bộ lọc</button></div>
 <div class="stats" aria-live="polite"><div>Đơn giao hợp lệ<strong id="eligible"></strong></div><div>Đơn giao trễ<strong id="late"></strong></div><div>Tỷ lệ giao trễ<strong id="rate"></strong></div></div>
-<div class="cols"><section><h2>Đơn trễ nhiều ngày nhất</h2><div class="results" id="results"></div>
+<label><input type="checkbox" id="priority"> Ưu tiên 5 đơn cần xem trước</label>
+<div id="criteria" hidden><div class="bar">
+<label>Số ngày trễ tối thiểu<input type="number" id="minDays" min="1" step="1" value="7"></label>
+<label>Điểm đánh giá tối đa<select id="maxScore"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></label>
+<label>Ưu tiên theo<select id="rank"><option value="merchandise">Giá trị hàng cao nhất</option><option value="delay">Trễ nhiều ngày nhất</option></select></label></div>
+<p>Chỉ xét đơn đã có đánh giá. Giá trị hàng không bao gồm phí vận chuyển.</p></div>
+<div class="cols"><section><h2 id="listTitle" aria-live="polite">Đơn trễ nhiều ngày nhất</h2><div class="results" id="results"></div>
 <nav><button id="prev">Trang trước</button><span id="page"></span><button id="next">Trang sau</button></nav></section>
 <section id="detail" aria-live="polite"></section></div>
 <footer>Bản demo dùng dữ liệu đã xuất từ kho Olist. Số tiền tính bằng real Brazil (BRL). Nguồn: <a href="https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce">Brazilian E-Commerce Public Dataset by Olist</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</footer></main>
@@ -76,7 +82,8 @@ function renderPage() {
   el("results").replaceChildren();
   if (!rows.length) add(el("results"),"p","Không tìm thấy đơn trễ. Hãy thử khoảng ngày hoặc bang khác.");
   for (const order of rows) {
-    const btn = add(el("results"),"button",order.state + " · " + day(order.day) + " · Trễ " + order.delay + " ngày · #" + order.id.slice(0,8));
+    const evidence = el("priority").checked ? " · " + order.score + "/5 · " + money(order.merchandise) : "";
+    const btn = add(el("results"),"button",order.state + " · " + day(order.day) + " · Trễ " + order.delay + " ngày" + evidence + " · #" + order.id.slice(0,8));
     btn.setAttribute("aria-pressed",order === selected);
     btn.onclick = () => { selected = order; renderPage(); };
   }
@@ -91,15 +98,32 @@ function filter() {
   const includes = row => valid && (!state || row.state === state) && row.day >= from && row.day <= to;
   const eligible = data.daily.filter(includes).reduce((sum,row) => sum + row.eligible,0);
   matches = data.orders.filter(includes);
+  const late = matches.length;
+  const priority = el("priority").checked;
+  el("criteria").hidden = !priority;
+  el("prev").parentElement.hidden = priority;
+  el("prev").parentElement.style.display = priority ? "none" : "";
+  if (priority) {
+    const days = el("minDays").valueAsNumber, score = Number(el("maxScore").value);
+    matches = matches.filter(o => Number.isInteger(days) && days >= 1 && o.delay >= days && o.score != null && o.score <= score);
+    matches.sort((a,b) => {
+      const value = (b.merchandise ?? -1) - (a.merchandise ?? -1), delay = b.delay - a.delay;
+      const order = el("rank").value === "delay" ? delay || value : value || delay;
+      return order || a.id.localeCompare(b.id);
+    });
+    const total = matches.length;
+    matches = matches.slice(0,5);
+    el("listTitle").textContent = "Ưu tiên " + matches.length + " / " + number.format(total) + " đơn phù hợp";
+  } else el("listTitle").textContent = "Đơn trễ nhiều ngày nhất";
   page = 0; selected = matches[0];
   el("eligible").textContent = valid ? number.format(eligible) : "—";
-  el("late").textContent = valid ? number.format(matches.length) : "—";
-  el("rate").textContent = eligible ? (100*matches.length/eligible).toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})+"%" : "—";
+  el("late").textContent = valid ? number.format(late) : "—";
+  el("rate").textContent = eligible ? (100*late/eligible).toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})+"%" : "—";
   renderPage();
   if (!valid) el("results").textContent = "Chọn đủ hai ngày, với ngày bắt đầu trước hoặc bằng ngày kết thúc.";
 }
-for (const id of ["state","start","end"]) el(id).onchange = filter;
-el("reset").onclick = () => { el("state").value=""; el("start").value="2017-01-01"; el("end").value="2018-08-31"; filter(); };
+for (const id of ["state","start","end","priority","minDays","maxScore","rank"]) el(id).onchange = filter;
+el("reset").onclick = () => { el("state").value=""; el("start").value="2017-01-01"; el("end").value="2018-08-31"; el("priority").checked=false; el("minDays").value=7; el("maxScore").value=2; el("rank").value="merchandise"; filter(); };
 function turn(offset) { page += offset; selected = matches[page*limit]; renderPage(); }
 el("prev").onclick = () => turn(-1);
 el("next").onclick = () => turn(1);
