@@ -192,7 +192,10 @@ def install_catalog(path, payload):
 
 def read_settings(path):
     parser = configparser.ConfigParser(interpolation=None)
-    parser.read(path, encoding="utf-8-sig")
+    try:
+        parser.read(path, encoding="utf-8-sig")
+    except configparser.Error:
+        raise ValueError(f"Invalid INI syntax in {path.name}. Compare it with config.example.ini.") from None
     if "postgresql" not in parser:
         raise ValueError(f"{path.name} must include a [postgresql] section.")
     supplied = dict(parser["postgresql"])

@@ -1,6 +1,6 @@
 # Dashboard guide
 
-Run `python demo.py` before opening the reports; see the [Windows walkthrough](../README.md#run-it-on-windows). Use the same PostgreSQL connection in each report; the default is localhost:5432, database olist_dw.
+Run `python demo.py` before opening the reports. Each report uses the same PostgreSQL connection, which defaults to localhost:5432 and database olist_dw. [Windows walkthrough](../README.md#quick-start-on-windows)
 
 ## Sales
 

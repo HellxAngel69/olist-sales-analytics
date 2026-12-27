@@ -4,7 +4,7 @@ The editable project is `Dashboards/Sales/01 Sales.pbip`. Its report layout and 
 
 ## First run
 
-1. Keep the entire `powerbi` folder together. Run `python run_pipeline.py` in the repository first.
+1. Keep the entire `Dashboards/Sales` folder together. From the project directory, run `python demo.py` and wait for the Sales, Catalog and Service checks to pass.
 2. Double-click `Dashboards/Sales/01 Sales.pbip` (or open it from a current Power BI Desktop). If project/enhanced-report support is not enabled, use File > Options and settings > Options > Preview features and enable the relevant Power BI Project/PBIR features if available; restart Desktop.
 3. Select **Refresh**. The import model reads `sales.v_dashboard_orders` from `localhost:5432`, database `olist_dw`. When Power BI asks for PostgreSQL credentials, choose Database authentication and enter your local PostgreSQL username/password. Use the same database settings as `config.ini`. If your server or port differs, change the `Source` step in Transform Data > Orders > Advanced Editor.
 4. Confirm all the cards and charts populate and clear all slicers. Cross-check against `docs/results/sales_kpis.csv`, `repeat_buyers.csv` and `payment_checks.csv`.

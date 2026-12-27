@@ -1,5 +1,6 @@
 """Interactive investigation of late Olist deliveries."""
 
+import configparser
 import os
 from datetime import date
 
@@ -154,7 +155,11 @@ def main():
     st.title("Delivery investigation")
     st.caption("Olist marketplace · Explore late deliveries by purchase date and customer state.")
     config = ROOT / "config.ini"
-    settings = read_settings(config if config.exists() else ROOT / "config.example.ini")
+    try:
+        settings = read_settings(config if config.exists() else ROOT / "config.example.ini")
+    except (configparser.Error, OSError, ValueError):
+        st.error("Check the [postgresql] section in config.ini against config.example.ini, then reload.")
+        return
     settings["user"] = os.getenv("OLIST_APP_USER", settings["user"])
     password = os.getenv("PGPASSWORD")
     if not password:
